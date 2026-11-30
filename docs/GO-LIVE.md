@@ -1,7 +1,7 @@
 # Going live: from UI-defined stacks to this repo
 
-The stacks already run in Komodo, each with its compose pasted into the UI. Going live moves their definition into
-this repo without changing what runs. Nothing is redeployed until the last step, and each stack is cut over on its own.
+The stacks already run in Komodo, each with its compose pasted into the UI. The cutover moves their definitions into
+this repo and redeploys one stack at a time. Deploying a changed stack can restart its containers.
 
 ## 1. Variables (no effect on running containers)
 

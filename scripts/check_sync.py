@@ -48,8 +48,11 @@ def env_lines(env: str) -> list[tuple[str, str]]:
 
 
 def compose_ok(run_dir: Path, files: list[str], env: list[tuple[str, str]]) -> str | None:
-    if not shutil.which("docker"):
+    docker = shutil.which("docker")
+    if docker is None:
         return None
+    docker_path = Path(docker).absolute()
+
     def placeholder(var: str) -> str:
         if var.endswith("_DIR"):
             return "/srv/placeholder"
@@ -59,10 +62,11 @@ def compose_ok(run_dir: Path, files: list[str], env: list[tuple[str, str]]) -> s
             return "https://placeholder.invalid"
         return "placeholder"
     values = {k: VAR_RE.sub(lambda m: placeholder(m.group(1)), v) for k, v in env}
-    args = ["docker", "compose", "--project-directory", str(run_dir)]
+    args = [str(docker_path), "compose", "--project-directory", str(run_dir)]
     for f in files:
         args += ["-f", str(run_dir / f)]
-    res = subprocess.run(args + ["config", "-q"], capture_output=True, text=True, env={"PATH": "/usr/bin:/bin:/usr/local/bin", **values})
+    child_env = {"PATH": f"{docker_path.parent}:/usr/bin:/bin:/usr/local/bin", **values}
+    res = subprocess.run(args + ["config", "-q"], capture_output=True, text=True, env=child_env)
     return None if res.returncode == 0 else (res.stderr.strip() or res.stdout.strip())[:300]
 
 
