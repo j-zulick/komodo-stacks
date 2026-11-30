@@ -3,11 +3,23 @@
 All notable changes to this repo. Versions follow [Semantic Versioning](https://semver.org); merging a pull request
 that adds a version section here tags and releases it.
 
-## [Unreleased]
+## [0.1.2] - 2026-11-30
 
 ### Fixed
-- The sync checker uses the Docker executable it finds on PATH, including Homebrew Docker on Apple Silicon.
-- The README and go-live runbook explain that deploying a changed stack can restart its containers.
+- The sync checker uses the Docker executable it finds on PATH, including Homebrew Docker on Apple Silicon (#3).
+- The README and go-live runbook explain that deploying a changed stack can restart its containers (#3).
+
+### Changed
+- serpvet ignores its one-shot `state-seed` service for stack health, so a seed that exited 0 no longer marks the
+  stack unhealthy.
+- Go-live runbook: how images are upgraded, for versions pinned here (crawlee-server bumps by pull request) and for
+  stacks whose compose lives in another repo.
+
+### Live
+- serpvet is Git-backed to the SerpVet repo through the live sync. Its first deploy from the repo ran at 21:51 UTC:
+  SerpVet 0.9.1 from main (65425f6), gateway healthy, the check job passing. SerpVet 0.9.2 (f0daadb) is released
+  and its deploy from the repo follows.
+
 
 ## [0.1.1] - 2026-11-30
 
