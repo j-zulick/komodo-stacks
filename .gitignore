@@ -1,0 +1,8 @@
+# Never commit environment files or exported Komodo TOML (exports can hold secret values).
+.env
+*.env
+!.env.example
+*.export.toml
+backups/
+__pycache__/
+.DS_Store
