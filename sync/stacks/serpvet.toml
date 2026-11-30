@@ -11,6 +11,7 @@ server = "server-a"
 repo = "j-zulick/serpvet"
 branch = "main"
 file_paths = ["deploy/komodo/serpvet.stack.yaml"]
+ignore_services = ["state-seed"]   # one-shot seed exits 0 by design; leave it out of the stack health
 reclone = true   # fresh clone on each deploy; host paths come from the Environment, state is in a named volume
 environment = """
 SEARXNG_SECRET=[[SERPVET_SEARXNG_SECRET]]

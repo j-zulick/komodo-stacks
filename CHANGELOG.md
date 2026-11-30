@@ -3,6 +3,18 @@
 All notable changes to this repo. Versions follow [Semantic Versioning](https://semver.org); merging a pull request
 that adds a version section here tags and releases it.
 
+## [0.1.2] - 2026-11-30
+
+### Changed
+- serpvet ignores its one-shot `state-seed` service for stack health, so a seed that exited 0 no longer marks the
+  stack unhealthy.
+- Go-live runbook: how images are upgraded, for versions pinned here (crawlee-server bumps by pull request) and for
+  stacks whose compose lives in another repo.
+
+### Live
+- serpvet is Git-backed to the SerpVet repo through the live sync. Its first deploy from the repo waits for SerpVet
+  0.9.0's images; until then the 0.8.2 containers keep running, untouched and healthy.
+
 ## [0.1.1] - 2026-11-30
 
 ### Fixed

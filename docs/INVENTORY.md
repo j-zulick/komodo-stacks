@@ -19,7 +19,7 @@ Servers carry generic labels here; the private names, addresses and sizes are ke
 | firecrawl-stack | server-b | Firecrawl fork (`j-zulick/firecrawl`) | the fork keeps its own compose; this repo holds the stack settings |
 | redis-firecrawl-stack | server-b | `stacks/redis-firecrawl-stack` | on Firecrawl's network, no published port |
 | build n8n-custom | server-a | `stacks/n8n-compose/Dockerfile` | same Dockerfile as the stack |
-| serpvet | server-a | SerpVet repo (`deploy/komodo/serpvet.stack.yaml`) | added in 0.1.1; every Environment value is a Komodo variable |
+| serpvet | server-a | SerpVet repo (`deploy/komodo/serpvet.stack.yaml`) | Git-backed since 0.1.1; every Environment value is a Komodo variable; follows SerpVet main, so deploy only after a release's images are published |
 
 ## In Komodo, deliberately outside the sync
 

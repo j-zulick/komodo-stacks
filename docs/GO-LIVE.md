@@ -68,6 +68,15 @@ pull request → CI (privacy scan, sync check, compose validation) → squash-me
   → the sync webhook refreshes Pending → Execute → Deploy the changed stack → health check
 ```
 
+## Upgrading an image
+
+- **Images pinned here** (crawlee-server, Redis, n8n's base image): change the version in the stack's compose file
+  by pull request; after merge, Execute the live sync if it shows a change, then Deploy and run the stack's check.
+  New crawlee-server releases arrive this way: the release is announced, a pull request bumps
+  `stacks/crawlee-stack/compose.yaml`, and the deploy is done when the container runs the new tag and reads healthy.
+- **Stacks whose compose lives in another repo** (serpvet, firecrawl-stack): that repo's release is the upgrade.
+  Deploy from Komodo once its images are published; a Deploy takes whatever the tracked branch holds at that moment.
+
 ## Rollback for the whole repo
 
 Disable the Resource Sync. Stacks keep their last applied settings and keep running; re-import any exported TOML to
