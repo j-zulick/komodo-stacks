@@ -3,6 +3,12 @@
 All notable changes to this repo. Versions follow [Semantic Versioning](https://semver.org); merging a pull request
 that adds a version section here tags and releases it.
 
+## [Unreleased]
+
+### Fixed
+- The sync checker uses the Docker executable it finds on PATH, including Homebrew Docker on Apple Silicon.
+- The README and go-live runbook explain that deploying a changed stack can restart its containers.
+
 ## [0.1.1] - 2026-11-30
 
 ### Fixed
