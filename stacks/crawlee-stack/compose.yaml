@@ -1,0 +1,33 @@
+# Komodo stack "crawlee-stack" on server-a: crawlee-server, a token-protected crawl API (https://github.com/j-zulick/crawlee-server).
+# Komodo fills the ${...} values from the stack Environment (see sync/stacks.toml); nothing secret is in this file.
+# The token and the Firecrawl key are files on the host, mounted read-only, never environment values.
+services:
+  crawlee-server:
+    image: ghcr.io/j-zulick/crawlee-server:2.2.1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8794:8794"   # local callers and the reverse proxy
+      - "172.17.0.1:8794:8794"  # containers on the default Docker bridge; never published to the internet
+    environment:
+      CRAWL_TOKEN_FILE: /run/secrets/crawl.token
+      CRAWL_MAX_PAGES: "300"
+      CRAWL_MAX_CONCURRENCY: "5"
+      CRAWL_MAX_SECONDS: "150"
+      FIRECRAWL_URL: ${FIRECRAWL_URL:?set FIRECRAWL_URL in the Komodo stack Environment}
+      FIRECRAWL_API_KEY_FILE: /run/secrets/firecrawl.key
+      CRAWL_IGNORE_ROBOTS: "true"   # this deployment only crawls sites it is asked to audit; the image default respects robots.txt
+      CRAWL_CAPTURE_DEFAULT: "false"
+    volumes:
+      - ${SECRETS_DIR:?set SECRETS_DIR in the Komodo stack Environment}/crawl.token:/run/secrets/crawl.token:ro
+      - ${SECRETS_DIR}/firecrawl.key:/run/secrets/firecrawl.key:ro
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 768m
+    cpus: 1.0
+    pids_limit: 256
+    logging:
+      driver: json-file
+      options: { max-size: "20m", max-file: "3" }

@@ -1,0 +1,28 @@
+# Komodo stack "n8n-compose" on server-a: self-hosted n8n, built from ./Dockerfile (pinned n8n release).
+# The host's reverse proxy terminates TLS and forwards to 127.0.0.1:5678.
+# Komodo fills SUBDOMAIN, DOMAIN_NAME and GENERIC_TIMEZONE from the stack Environment (see sync/stacks.toml).
+services:
+  n8n:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: always
+    ports:
+      - "127.0.0.1:5678:5678"
+    environment:
+      - N8N_HOST=${SUBDOMAIN:?set SUBDOMAIN}.${DOMAIN_NAME:?set DOMAIN_NAME}
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=https
+      - NODE_ENV=production
+      - WEBHOOK_URL=https://${SUBDOMAIN}.${DOMAIN_NAME}/
+      - GENERIC_TIMEZONE=${GENERIC_TIMEZONE:-America/New_York}
+      - N8N_RUNNERS_ENABLED=true
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+      - N8N_COMMUNITY_PACKAGES_ENABLE=true
+      - NODE_FUNCTION_ALLOW_EXTERNAL=*
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./local-files:/files
+
+volumes:
+  n8n_data:

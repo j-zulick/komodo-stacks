@@ -1,0 +1,16 @@
+# Komodo Resource Sync: stack "redis-stack". Conventions: sync/README.md.
+
+[[stack]]
+name = "redis-stack"
+description = "Password-protected Redis cache"
+tags = ["data"]
+[stack.config]
+server = "server-a"
+repo = "j-zulick/komodo-stacks"
+branch = "main"
+run_directory = "stacks/redis-stack"
+file_paths = ["compose.yaml"]
+environment = """
+REDIS_PASSWORD=[[REDIS_STACK_PASSWORD]]
+REDIS_BIND=[[REDIS_STACK_BIND]]
+"""

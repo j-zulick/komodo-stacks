@@ -1,0 +1,16 @@
+# Komodo Resource Sync: stack "crawlee-stack". Conventions: sync/README.md.
+
+[[stack]]
+name = "crawlee-stack"
+description = "crawlee-server crawl API"
+tags = ["research"]
+[stack.config]
+server = "server-a"
+repo = "j-zulick/komodo-stacks"
+branch = "main"
+run_directory = "stacks/crawlee-stack"
+file_paths = ["compose.yaml"]
+environment = """
+SECRETS_DIR=[[SERVER_A_SECRETS_DIR]]
+FIRECRAWL_URL=[[FIRECRAWL_PUBLIC_URL]]
+"""

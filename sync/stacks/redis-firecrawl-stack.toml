@@ -1,0 +1,15 @@
+# Komodo Resource Sync: stack "redis-firecrawl-stack". Conventions: sync/README.md.
+
+[[stack]]
+name = "redis-firecrawl-stack"
+description = "External Redis for the Firecrawl stack (no published port)"
+tags = ["research", "data"]
+[stack.config]
+server = "server-b"
+repo = "j-zulick/komodo-stacks"
+branch = "main"
+run_directory = "stacks/redis-firecrawl-stack"
+file_paths = ["compose.yaml"]
+environment = """
+REDIS_PASSWORD=[[FIRECRAWL_REDIS_PASSWORD]]
+"""
