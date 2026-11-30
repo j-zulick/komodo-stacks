@@ -7,6 +7,9 @@ For every [[stack]] and [[build]] in sync/*.toml (and sync-pending/*.toml, parse
   - stacks and builds that point at this repo have their run_directory / build_path and files here;
   - every Komodo variable ([[NAME]]) used in an environment is listed in docs/VARIABLES.md;
   - environment lines are NAME=value, and secret-named settings take a [[NAME]] variable;
+  - no stack folder file (compose, Dockerfile, anything Komodo deploys) and no TOML comment contains "[[": Komodo
+    fills [[NAME]] anywhere in a deployed file, comments included, so a stray one fails the deploy or writes a secret
+    value into the rendered file on the server;
   - with Docker available, `docker compose config` accepts each compose file with that stack's environment
     (variables replaced by placeholders), so a required ${NAME:?…} that the stack forgets to set fails here.
 """
@@ -117,6 +120,16 @@ def main() -> int:
                         bp = ROOT / cfg.get("build_path", ".")
                         if not (bp / cfg.get("dockerfile_path", "Dockerfile")).is_file():
                             errors.append(f"{where}: Dockerfile not found under {bp.relative_to(ROOT)}")
+    for f in sorted((ROOT / "stacks").rglob("*")):
+        if f.is_file():
+            for n, line in enumerate(f.read_text(errors="ignore").splitlines(), 1):
+                if "[[" in line:
+                    errors.append(f"{f.relative_to(ROOT)}:{n}: '[[' in a deployed file; Komodo would fill it. Put [[NAME]] only in a stack's TOML environment")
+    for folder in ("sync", "sync-pending"):
+        for f in sorted((ROOT / folder).rglob("*.toml")):
+            for n, line in enumerate(f.read_text().splitlines(), 1):
+                if "#" in line and "[[" in line.split("#", 1)[1]:
+                    errors.append(f"{f.relative_to(ROOT)}:{n}: '[[' in a TOML comment; Komodo would fill it")
     if errors:
         print("Sync files need fixing:")
         print("\n".join(f"  {e}" for e in errors))

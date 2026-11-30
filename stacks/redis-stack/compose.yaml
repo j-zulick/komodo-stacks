@@ -1,5 +1,5 @@
 # Komodo stack "redis-stack" on server-a: a small password-protected Redis cache with snapshots.
-# The password comes from the Komodo secret variable named in sync/stacks.toml; it is never written here.
+# The password comes from the Komodo secret variable named in sync/stacks/redis-stack.toml; it is never written here.
 # Bound to loopback unless REDIS_BIND says otherwise.
 services:
   cache:

@@ -19,15 +19,13 @@ Servers carry generic labels here; the private names, addresses and sizes are ke
 | firecrawl-stack | server-b | Firecrawl fork (`j-zulick/firecrawl`) | the fork keeps its own compose; this repo holds the stack settings |
 | redis-firecrawl-stack | server-b | `stacks/redis-firecrawl-stack` | on Firecrawl's network, no published port |
 | build n8n-custom | server-a | `stacks/n8n-compose/Dockerfile` | same Dockerfile as the stack |
+| serpvet | server-a | SerpVet repo (`deploy/komodo/serpvet.stack.yaml`) | added in 0.1.1; every Environment value is a Komodo variable |
 
-## In Komodo, joining the sync when their files are upstream
+## In Komodo, deliberately outside the sync
 
-| Stack | Server | Waiting on |
+| Stack | Server | Why |
 |---|---|---|
-| serpvet | server-a | the SerpVet repo carrying the live compose (adds the one-shot `state-seed` service) |
-| serpvet-ops | server-a | the SerpVet repo carrying the run-once jobs compose |
-
-See [`sync-pending/serpvet.toml`](../sync-pending/serpvet.toml).
+| serpvet-ops | server-a | Git-backed to the SerpVet repo, but its Environment holds per-run job inputs; see [`sync-pending/README.md`](../sync-pending/README.md) |
 
 ## Running outside Komodo (moved under it in 0.2.0, one at a time)
 

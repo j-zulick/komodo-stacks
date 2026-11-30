@@ -44,12 +44,17 @@ smallest first (redis-firecrawl-stack, redis-stack, crawlee-stack, firecrawl-sta
    digests of its running containers. This is the rollback.
 2. **Compare.** The rendered compose (`docker compose config` with the variables filled in) must match the deployed
    one Komodo shows, apart from comments and ordering.
-3. **Apply.** Add `sync/stacks/<stack>.toml` to the `komodo-stacks` resource paths; its Pending now shows only this
+3. **Folder check.** The stack's folder on the server holds the old pasted-in compose, not a git clone, so the
+   first deploy from the repo needs a fresh clone (`reclone = true` in the stack's TOML). A fresh clone deletes the
+   folder first: anything the stack keeps there (n8n's `local-files`) moves to a path outside it, by its own
+   pull request, before this step.
+4. **Apply.** Add `sync/stacks/<stack>.toml` to the `komodo-stacks` resource paths; its Pending now shows only this
    stack. Execute.
-4. **Deploy and check.** Deploy the stack. Done when every service is running, health checks read healthy, and the
+5. **Deploy and check.** Deploy the stack. Done when every service is running, health checks read healthy, and the
    service answers its own check (crawl API `/healthz`, Firecrawl `/`, n8n `/healthz`, an authenticated
-   `redis-cli ping`).
-5. **Roll back if needed.** Remove the path, re-import the exported TOML, deploy, and run the same checks.
+   `redis-cli ping`). Komodo pulls images on deploy, so a floating tag (`redis:7-alpine`) can move to a newer patch
+   release here; the service's own check decides.
+6. **Roll back if needed.** Remove the path, re-import the exported TOML, deploy, and run the same checks.
 
 When every file is listed, set the `komodo-stacks` resource path to `sync` and delete the preview sync.
 

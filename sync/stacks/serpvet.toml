@@ -1,0 +1,27 @@
+# Komodo Resource Sync: stack "serpvet". Conventions: sync/README.md.
+# The compose file lives in the SerpVet repo, next to the code it deploys. This file sets where it runs and fills
+# every value its Environment needs from Komodo variables; the SerpVet repo stays the source of the compose.
+
+[[stack]]
+name = "serpvet"
+description = "SerpVet research gateway, app, SearXNG and browser reader"
+tags = ["research"]
+[stack.config]
+server = "server-a"
+repo = "j-zulick/serpvet"
+branch = "main"
+file_paths = ["deploy/komodo/serpvet.stack.yaml"]
+reclone = true   # fresh clone on each deploy; host paths come from the Environment, state is in a named volume
+environment = """
+SEARXNG_SECRET=[[SERPVET_SEARXNG_SECRET]]
+OPENROUTER_API_KEY=[[SERPVET_OPENROUTER_API_KEY]]
+SERPVET_SECRETS_DIR=[[SERPVET_SECRETS_DIR]]
+SERPVET_APP_SECRETS_DIR=[[SERPVET_APP_SECRETS_DIR]]
+SERPVET_SEED_STATE_DIR=[[SERPVET_SEED_STATE_DIR]]
+SERPVET_EXTRACTOR_DIR=[[SERPVET_EXTRACTOR_DIR]]
+RESEARCH_WORKER_SOCKET=[[SERPVET_RESEARCH_WORKER_SOCKET]]
+RESEARCH_BROKER_SOCKET=[[SERPVET_RESEARCH_BROKER_SOCKET]]
+RESEARCH_ALLOWED_HOSTS=[[SERPVET_RESEARCH_ALLOWED_HOSTS]]
+CRAWLEE_URL=[[SERPVET_CRAWLEE_URL]]
+RESEARCH_SUPPORT_NLI_URL=[[SERPVET_NLI_URL]]
+"""

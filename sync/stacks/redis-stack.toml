@@ -10,6 +10,7 @@ repo = "j-zulick/komodo-stacks"
 branch = "main"
 run_directory = "stacks/redis-stack"
 file_paths = ["compose.yaml"]
+reclone = true   # fresh clone on each deploy; this stack keeps no files in its folder
 environment = """
 REDIS_PASSWORD=[[REDIS_STACK_PASSWORD]]
 REDIS_BIND=[[REDIS_STACK_BIND]]
