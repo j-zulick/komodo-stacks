@@ -11,6 +11,11 @@ that adds a version section here tags and releases it.
   their folders.
 - Compose comments point at the per-stack sync files (`sync/stacks/<stack>.toml`).
 
+### Added
+- CI fails on `[[` in any file Komodo deploys from `stacks/` or in a sync-file comment. Komodo fills `[[NAME]]`
+  anywhere in a deployed file, comments included, so a stray one fails the deploy or writes a secret value into the
+  rendered file on the server. Variables belong only in a stack's TOML `environment`.
+
 ### Changed
 - Go-live runbook: a folder check before each cutover (state kept inside a stack's folder moves out first, which
   holds n8n-compose until its `local-files` has its own path), and a note that deploys pull newer patch releases of
