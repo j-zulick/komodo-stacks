@@ -24,7 +24,7 @@ flowchart LR
 |---|---|
 | [`stacks/<stack>/`](stacks) | one compose file per Komodo stack (plus a Dockerfile where the stack builds one) |
 | [`sync/`](sync) | Komodo Resource Sync TOML, one file per stack or build: which server, which folder, which variables |
-| [`sync-pending/`](sync-pending) | stacks declared but not synced yet (their compose lives in another repo that hasn't caught up) |
+| [`sync-pending/`](sync-pending) | stacks kept outside the sync on purpose, and why |
 | [`docs/INVENTORY.md`](docs/INVENTORY.md) | every stack on every server, managed or not, and the plan for each |
 | [`docs/VARIABLES.md`](docs/VARIABLES.md) | every Komodo variable the stacks use, by name, and whether it is secret |
 | [`docs/GO-LIVE.md`](docs/GO-LIVE.md) | moving running stacks under the repo with no downtime: preview, snapshot, one stack at a time |

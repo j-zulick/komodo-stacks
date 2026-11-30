@@ -17,8 +17,17 @@ Stacks in [`sync/`](../sync) refer to these by name as `[[NAME]]`. Values live o
 | `FIRECRAWL_OPENAI_API_KEY` | yes | firecrawl-stack | Model key for Firecrawl's extract features |
 | `FIRECRAWL_BULL_AUTH_KEY` | yes | firecrawl-stack | Password for Firecrawl's queue admin page |
 | `FIRECRAWL_POSTGRES_PASSWORD` | yes | firecrawl-stack | Password for Firecrawl's queue database |
-| `SERPVET_SEARXNG_SECRET` | yes | serpvet (pending) | SearXNG secret key |
-| `SERPVET_OPENROUTER_API_KEY` | yes | serpvet (pending) | Model key for SerpVet research answers |
+| `SERPVET_SEARXNG_SECRET` | yes | serpvet | SearXNG secret key |
+| `SERPVET_OPENROUTER_API_KEY` | yes | serpvet | Model key for SerpVet research answers |
+| `SERPVET_SECRETS_DIR` | no | serpvet | Host folder with the gateway's client tokens |
+| `SERPVET_APP_SECRETS_DIR` | no | serpvet | Host folder with the web app's gateway token |
+| `SERPVET_SEED_STATE_DIR` | no | serpvet | Host folder the one-shot state seed copies from |
+| `SERPVET_EXTRACTOR_DIR` | no | serpvet | Host folder shared with the page-extractor worker |
+| `SERPVET_RESEARCH_WORKER_SOCKET` | no | serpvet | Socket path of the extractor worker |
+| `SERPVET_RESEARCH_BROKER_SOCKET` | no | serpvet | Socket path of the extractor broker |
+| `SERPVET_RESEARCH_ALLOWED_HOSTS` | no | serpvet | Host names the gateway answers to |
+| `SERPVET_CRAWLEE_URL` | no | serpvet | Address of the crawl API on the private network |
+| `SERPVET_NLI_URL` | no | serpvet | Address of the support-scoring service on the private network |
 
 ## Adding or changing a value
 
