@@ -1,6 +1,6 @@
 # Komodo Resource Sync: procedure "serpvet-engine-check". Conventions: sync/README.md.
 # Daily at 07:10 New York time: run the serpvet-monitor job. Komodo cron has a seconds field (sec min hour dom mon dow).
-# The schedule stays off until SerpVet 0.9.1 (error alerts) is on main and the n8n failure webhook exists.
+# Failures alert through the n8n workflow "SerpVet alerts to email" (SERPVET_ALERT_WEBHOOK); the job itself sends them.
 
 [[procedure]]
 name = "serpvet-engine-check"
@@ -10,7 +10,7 @@ tags = ["research", "jobs"]
 schedule_format = "Cron"
 schedule = "0 10 7 * * *"
 schedule_timezone = "America/New_York"
-schedule_enabled = false
+schedule_enabled = true
 schedule_alert = false
 failure_alert = true
 

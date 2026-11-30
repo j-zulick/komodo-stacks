@@ -27,7 +27,7 @@ flowchart LR
 | [`sync-pending/`](sync-pending) | stacks kept outside the sync on purpose, and why |
 | [`docs/INVENTORY.md`](docs/INVENTORY.md) | every stack on every server, managed or not, and the plan for each |
 | [`docs/VARIABLES.md`](docs/VARIABLES.md) | every Komodo variable the stacks use, by name, and whether it is secret |
-| [`docs/GO-LIVE.md`](docs/GO-LIVE.md) | moving running stacks under the repo with no downtime: preview, snapshot, one stack at a time |
+| [`docs/GO-LIVE.md`](docs/GO-LIVE.md) | A staged cutover with a preview, snapshot, one stack at a time, health checks, and rollback. Deploying a changed stack can restart its containers. |
 | [`scripts/`](scripts) | the CI checks, runnable locally |
 
 ## Release to live
@@ -67,7 +67,7 @@ write-only secret variables, never in git, a chat or a build log.
 ```bash
 python3 scripts/check_public.py      # privacy scan of every tracked file
 python3 scripts/check_sync.py        # sync files vs stacks (validates compose too if Docker is installed)
-python3 -m unittest discover tests   # the privacy scan's own tests
+python3 -m unittest discover tests   # privacy and sync checker tests
 ```
 
 ## License
