@@ -1,0 +1,16 @@
+# Komodo stack "redis-stack" on server-a: a small password-protected Redis cache with snapshots.
+# The password comes from the Komodo secret variable named in sync/stacks.toml; it is never written here.
+# Bound to loopback unless REDIS_BIND says otherwise.
+services:
+  cache:
+    image: redis:6.2-alpine
+    restart: always
+    ports:
+      - "${REDIS_BIND:-127.0.0.1}:6379:6379"
+    command: ["redis-server", "--save", "20", "1", "--loglevel", "warning", "--requirepass", "${REDIS_PASSWORD:?set REDIS_PASSWORD in the Komodo stack Environment}"]
+    volumes:
+      - cache:/data
+
+volumes:
+  cache:
+    driver: local

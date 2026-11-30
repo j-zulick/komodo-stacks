@@ -1,0 +1,33 @@
+# Not read by the Resource Sync yet (it reads sync/ only).
+# The SerpVet stacks keep their compose files in the SerpVet repo, next to the code they deploy. They join the sync
+# (this file moves to sync/) once j-zulick/serpvet carries the exact compose files the live stacks run:
+#   deploy/komodo/serpvet.stack.yaml      (adds the one-shot state-seed service the live stack has)
+#   deploy/komodo/serpvet-ops.stack.yaml  (the run-once benchmark and study jobs)
+# Until then they stay UI-defined in Komodo and this repo does not change them.
+
+[[stack]]
+name = "serpvet"
+description = "SerpVet research gateway, app, SearXNG and browser reader"
+tags = ["research"]
+[stack.config]
+server = "server-a"
+repo = "j-zulick/serpvet"
+branch = "main"
+file_paths = ["deploy/komodo/serpvet.stack.yaml"]
+environment = """
+SEARXNG_SECRET=[[SERPVET_SEARXNG_SECRET]]
+OPENROUTER_API_KEY=[[SERPVET_OPENROUTER_API_KEY]]
+"""
+
+[[stack]]
+name = "serpvet-ops"
+description = "SerpVet run-once jobs: benchmarks and SERP studies"
+tags = ["research", "jobs"]
+[stack.config]
+server = "server-a"
+repo = "j-zulick/serpvet"
+branch = "main"
+file_paths = ["deploy/komodo/serpvet-ops.stack.yaml"]
+environment = """
+JOB=auto
+"""

@@ -1,0 +1,16 @@
+# Komodo Resource Sync: builds.
+# n8n-custom builds the same Dockerfile the n8n-compose stack uses, so a pushed image always matches the running stack.
+
+[[build]]
+name = "n8n-custom"
+description = "n8n image with a folder for community nodes"
+tags = ["automation"]
+[build.config]
+builder = "local"
+repo = "j-zulick/komodo-stacks"
+branch = "main"
+build_path = "stacks/n8n-compose"
+dockerfile_path = "Dockerfile"
+auto_increment_version = true
+image_registry.domain = "docker.io"
+image_registry.account = "josephzulick"

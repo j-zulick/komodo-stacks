@@ -1,0 +1,28 @@
+# Komodo Resource Sync: stack "firecrawl-stack". Conventions: sync/README.md.
+
+[[stack]]
+name = "firecrawl-stack"
+description = "Self-hosted Firecrawl (scrape/crawl API), compose kept in the Firecrawl fork"
+tags = ["research"]
+[stack.config]
+server = "server-b"
+git_account = "j-zulick"
+repo = "j-zulick/firecrawl"
+branch = "main"
+file_paths = ["docker-compose.yaml"]
+env_file_path = ".env.example"
+environment = """
+NUM_WORKERS_PER_QUEUE=8
+PORT=3302
+HOST=127.0.0.1
+REDIS_URL=redis://:[[FIRECRAWL_REDIS_PASSWORD]]@redis:6379
+REDIS_RATE_LIMIT_URL=redis://:[[FIRECRAWL_REDIS_PASSWORD]]@redis:6379
+USE_DB_AUTHENTICATION=false
+OPENAI_API_KEY=[[FIRECRAWL_OPENAI_API_KEY]]
+BULL_AUTH_KEY=[[FIRECRAWL_BULL_AUTH_KEY]]
+PLAYWRIGHT_MICROSERVICE_URL=http://playwright-service:3000/scrape
+FIRECRAWL_API_URL=http://api:3302
+SSE_LOCAL=true
+MCP_PORT=3300
+POSTGRES_PASSWORD=[[FIRECRAWL_POSTGRES_PASSWORD]]
+"""

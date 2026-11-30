@@ -1,0 +1,18 @@
+# Komodo Resource Sync: stack "n8n-compose". Conventions: sync/README.md.
+
+[[stack]]
+name = "n8n-compose"
+description = "Self-hosted n8n (workflow automation), built from a pinned Dockerfile"
+tags = ["automation"]
+[stack.config]
+server = "server-a"
+repo = "j-zulick/komodo-stacks"
+branch = "main"
+run_directory = "stacks/n8n-compose"
+file_paths = ["compose.yaml"]
+pre_deploy.command = "mkdir -p local-files"
+environment = """
+DOMAIN_NAME=[[N8N_DOMAIN_NAME]]
+SUBDOMAIN=[[N8N_SUBDOMAIN]]
+GENERIC_TIMEZONE=[[N8N_TIMEZONE]]
+"""
