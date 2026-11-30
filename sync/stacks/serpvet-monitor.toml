@@ -1,0 +1,25 @@
+# Komodo Resource Sync: stack "serpvet-monitor". Conventions: sync/README.md.
+# A run-once SerpVet job with a fixed Environment, started on a schedule by a Komodo Procedure (sync/procedures/).
+# Komodo uses the stack name as the compose project name, so its containers never replace serpvet-ops'.
+# A deploy succeeds once the job container starts; the job reports problems itself through ALERT_WEBHOOK.
+
+[[stack]]
+name = "serpvet-monitor"
+description = "SerpVet daily search-engine check (run-once job)"
+tags = ["research", "jobs"]
+[stack.config]
+server = "server-a"
+repo = "j-zulick/serpvet"
+branch = "main"
+file_paths = ["deploy/komodo/serpvet-ops.stack.yaml"]
+reclone = true
+environment = """
+JOB=engines
+REF=main
+ENGINES=bing,brave,yahoo,google
+QUERY=python 3.14 free threading
+GAP=5
+SERPVET_SECRETS_DIR=[[SERPVET_SECRETS_DIR]]
+SERPVET_BENCH_OUT_DIR=[[SERPVET_BENCH_OUT_DIR]]
+ALERT_WEBHOOK=[[SERPVET_ALERT_WEBHOOK]]
+"""

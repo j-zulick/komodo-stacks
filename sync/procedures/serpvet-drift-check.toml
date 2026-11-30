@@ -1,0 +1,22 @@
+# Komodo Resource Sync: procedure "serpvet-drift-check". Conventions: sync/README.md.
+# Mondays at 07:40 New York time (30 minutes after the daily engine check, so the two never overlap).
+# The schedule stays off until SerpVet 0.9.1 (error alerts) is on main and the n8n failure webhook exists.
+
+[[procedure]]
+name = "serpvet-drift-check"
+description = "Weekly SerpVet results drift check on the shopper queries; changes alert through n8n by email"
+tags = ["research", "jobs"]
+[procedure.config]
+schedule_format = "Cron"
+schedule = "0 40 7 * * MON"
+schedule_timezone = "America/New_York"
+schedule_enabled = false
+schedule_alert = false
+failure_alert = true
+
+[[procedure.config.stage]]
+name = "Run the drift check"
+enabled = true
+executions = [
+  { execution.type = "DeployStack", execution.params.stack = "serpvet-drift", enabled = true },
+]
