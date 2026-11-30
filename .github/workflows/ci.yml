@@ -1,0 +1,55 @@
+# CI: nothing private reaches this public repo, the sync files match the stacks, and every compose file is valid.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  privacy:
+    name: privacy scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read   # gitleaks-action lists the PR's commits
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12" }
+      - name: Scan tracked files for IPs, home paths, emails, keys, literal secrets and private names
+        run: python3 scripts/check_public.py
+      - name: Test the scanner
+        run: python3 -m unittest discover -s tests -v
+      - name: Scan the full history for secrets (gitleaks)
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Scan every commit's author and committer email
+        run: |
+          bad=$(git log --format='%ae%n%ce' | sort -u | grep -vxE '129996441\+j-zulick@users\.noreply\.github\.com|noreply@github\.com|noreply@anthropic\.com' || true)
+          [ -z "$bad" ] || { echo "commit identities other than the noreply addresses: $(echo "$bad" | wc -l)"; exit 1; }
+
+  sync:
+    name: sync files and compose
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12" }
+      - name: Check the Resource Sync files and validate every compose file
+        run: |
+          docker network create firecrawl-stack_backend >/dev/null 2>&1 || true
+          python3 scripts/check_sync.py
+      - name: Release notes exist for the newest version
+        run: |
+          ver=$(grep -m1 -oE '^## \[[0-9]+\.[0-9]+\.[0-9]+\]' CHANGELOG.md | tr -d '#[] ')
+          bash scripts/release-notes.sh "v$ver" > /dev/null

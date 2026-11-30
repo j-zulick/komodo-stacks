@@ -1,0 +1,56 @@
+# Tag on merge: once CI passes on main, tag the newest CHANGELOG version (vX.Y.Z) if that tag doesn't exist yet and
+# publish a GitHub release with that version's notes. Merging a release PR (one that adds
+# "## [X.Y.Z] - YYYY-MM-DD" to CHANGELOG.md) is therefore the release: no one pushes tags by hand.
+# Komodo picks up the merged commit itself (Resource Sync webhook); this workflow never touches a server.
+name: tag-on-merge
+
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tag-on-merge
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: "${{ env.SHA }}", fetch-depth: 0 }
+      - name: Stop unless this is still the newest commit on main
+        run: |
+          head=$(git ls-remote origin refs/heads/main | cut -f1)
+          [ "$head" = "$SHA" ] || { echo "main moved on ($head); the run for that commit will tag it"; echo "SKIP=1" >> "$GITHUB_ENV"; }
+      - name: Read the newest released version from CHANGELOG.md
+        if: env.SKIP != '1'
+        run: |
+          ver=$(grep -m1 -oE '^## \[[0-9]+\.[0-9]+\.[0-9]+\] - [0-9]{4}-[0-9]{2}-[0-9]{2}$' CHANGELOG.md | sed -E 's/^## \[([^]]+)\].*/\1/' || true)
+          [ -n "$ver" ] || { echo "no released version in CHANGELOG.md"; echo "SKIP=1" >> "$GITHUB_ENV"; exit 0; }
+          echo "TAG=v$ver" >> "$GITHUB_ENV"
+      - name: Stop if the tag already exists
+        if: env.SKIP != '1'
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+            echo "$TAG already exists; nothing to release"; echo "SKIP=1" >> "$GITHUB_ENV"
+          fi
+      - name: Tag and publish the release
+        if: env.SKIP != '1'
+        run: |
+          bash scripts/release-notes.sh "$TAG" > notes.md
+          gh release create "$TAG" --target "$SHA" --title "$TAG" --notes-file notes.md --latest
+          echo "### Released $TAG on ${SHA:0:7}" >> "$GITHUB_STEP_SUMMARY"
