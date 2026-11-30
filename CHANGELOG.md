@@ -3,6 +3,22 @@
 All notable changes to this repo. Versions follow [Semantic Versioning](https://semver.org); merging a pull request
 that adds a version section here tags and releases it.
 
+## [0.1.1] - 2026-11-30
+
+### Fixed
+- The first deploy from the repo failed on a stack whose folder held the old pasted-in compose ("not a git
+  repository"). redis-firecrawl-stack, redis-stack and crawlee-stack now reclone on deploy; they keep no files in
+  their folders.
+- Compose comments point at the per-stack sync files (`sync/stacks/<stack>.toml`).
+
+### Changed
+- Go-live runbook: a folder check before each cutover (state kept inside a stack's folder moves out first, which
+  holds n8n-compose until its `local-files` has its own path), and a note that deploys pull newer patch releases of
+  floating image tags.
+
+### Live
+- redis-firecrawl-stack is deployed from this repo (Redis 7.4.12; every Firecrawl service reconnected and healthy).
+
 ## [0.1.0] - 2026-11-30
 
 ### Added

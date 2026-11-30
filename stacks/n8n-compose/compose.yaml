@@ -1,6 +1,6 @@
 # Komodo stack "n8n-compose" on server-a: self-hosted n8n, built from ./Dockerfile (pinned n8n release).
 # The host's reverse proxy terminates TLS and forwards to 127.0.0.1:5678.
-# Komodo fills SUBDOMAIN, DOMAIN_NAME and GENERIC_TIMEZONE from the stack Environment (see sync/stacks.toml).
+# Komodo fills SUBDOMAIN, DOMAIN_NAME and GENERIC_TIMEZONE from the stack Environment (see sync/stacks/n8n-compose.toml).
 services:
   n8n:
     build:

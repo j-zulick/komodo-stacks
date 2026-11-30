@@ -1,5 +1,5 @@
 # Komodo stack "crawlee-stack" on server-a: crawlee-server, a token-protected crawl API (https://github.com/j-zulick/crawlee-server).
-# Komodo fills the ${...} values from the stack Environment (see sync/stacks.toml); nothing secret is in this file.
+# Komodo fills the ${...} values from the stack Environment (see sync/stacks/crawlee-stack.toml); nothing secret is in this file.
 # The token and the Firecrawl key are files on the host, mounted read-only, never environment values.
 services:
   crawlee-server:

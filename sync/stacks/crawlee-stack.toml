@@ -10,6 +10,7 @@ repo = "j-zulick/komodo-stacks"
 branch = "main"
 run_directory = "stacks/crawlee-stack"
 file_paths = ["compose.yaml"]
+reclone = true   # fresh clone on each deploy; this stack keeps no files in its folder
 environment = """
 SECRETS_DIR=[[SERVER_A_SECRETS_DIR]]
 FIRECRAWL_URL=[[FIRECRAWL_PUBLIC_URL]]
