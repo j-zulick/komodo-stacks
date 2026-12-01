@@ -5,6 +5,11 @@ that adds a version section here tags and releases it.
 
 ## [Unreleased]
 
+### Changed
+- crawlee-stack runs crawlee-server 2.3.0 as the `-browser` image (was 2.2.1), for SerpVet's browser and device-view
+  crawls: init process, 1 GB shared memory, 2 GB memory limit, 2 CPUs, 512 MB `/tmp`, 512 processes. Deploy only after
+  `ghcr.io/j-zulick/crawlee-server:2.3.0-browser` is published, and with about 2 GB free on server-a.
+
 ### Added
 - Scheduled SerpVet jobs: stacks serpvet-monitor (search-engine check) and serpvet-drift (results drift on the
   shopper queries), Git-backed to the SerpVet repo's run-once jobs compose with fixed Environments, and Komodo
