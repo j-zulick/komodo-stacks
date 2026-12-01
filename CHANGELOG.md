@@ -5,6 +5,11 @@ that adds a version section here tags and releases it.
 
 ## [Unreleased]
 
+### Changed
+- crawlee-stack runs crawlee-server 2.3.0, the standard image (was 2.2.1); sizing unchanged (768 MB). Rollback: set
+  the tag back to 2.2.1 and Deploy. The `2.3.0-browser` image (Chromium, 2 GB, 1 GB shared memory, init) follows in a
+  later pull request, once SerpVet v0.13.0 uses browser mode and server-a has the memory headroom.
+
 ### Added
 - Scheduled SerpVet jobs: stacks serpvet-monitor (search-engine check) and serpvet-drift (results drift on the
   shopper queries), Git-backed to the SerpVet repo's run-once jobs compose with fixed Environments, and Komodo
