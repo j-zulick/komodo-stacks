@@ -13,7 +13,7 @@ Servers carry generic labels here; the private names, addresses and sizes are ke
 
 | Stack | Server | Source of its compose | Notes |
 |---|---|---|---|
-| crawlee-stack | server-a | `stacks/crawlee-stack` | crawlee-server 2.3.1 (standard image; rollback tags 2.3.0, 2.2.1); secrets mounted read-only from files |
+| crawlee-stack | server-a | `stacks/crawlee-stack` | crawlee-server 2.3.1-browser (Chromium: 2 GB, 1 GB shm, init; rollback: 2.3.1 standard); secrets mounted read-only from files |
 | n8n-compose | server-a | `stacks/n8n-compose` | n8n 1.123.10 built from the pinned Dockerfile |
 | redis-stack | server-a | `stacks/redis-stack` | password from a secret variable; port bind set by a variable |
 | firecrawl-stack | server-b | Firecrawl fork (`j-zulick/firecrawl`) | the fork keeps its own compose; this repo holds the stack settings |

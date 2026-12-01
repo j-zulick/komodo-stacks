@@ -6,6 +6,10 @@ that adds a version section here tags and releases it.
 ## [Unreleased]
 
 ### Changed
+- crawlee-stack runs crawlee-server 2.3.1-browser (was 2.3.1 standard) so SerpVet 0.15.0 can crawl with render "browser" and
+  desktop/mobile/tablet views: init process, 1 GB shared memory, 2 GB memory limit, 2 CPUs, 512 MB `/tmp`, 512 processes,
+  2 Chromium pages at once. Deploy only with about 2 GB available on server-a. Rollback: the standard 2.3.1 image with
+  the previous sizing.
 - crawlee-stack moves to crawlee-server 2.3.1, the standard image (was 2.3.0; sizing unchanged, 768 MB). 2.3.1 fixes
   browser mode, which this stack doesn't use yet; it matches the release Hermes's deploy check expects. Rollback: 2.3.0 or 2.2.1.
 - crawlee-stack runs crawlee-server 2.3.0, the standard image (was 2.2.1); sizing unchanged (768 MB). Rollback: set
