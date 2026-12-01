@@ -28,6 +28,8 @@ Stacks in [`sync/`](../sync) refer to these by name as `[[NAME]]`. Values live o
 | `SERPVET_RESEARCH_ALLOWED_HOSTS` | no | serpvet | Host names the gateway answers to |
 | `SERPVET_CRAWLEE_URL` | no | serpvet | Address of the crawl API on the private network |
 | `SERPVET_NLI_URL` | no | serpvet | Address of the support-scoring service on the private network |
+| `SERPVET_BENCH_OUT_DIR` | no | serpvet-monitor, serpvet-drift | Host folder the run-once jobs write their results to |
+| `SERPVET_ALERT_WEBHOOK` | yes | serpvet-monitor, serpvet-drift | n8n webhook that emails a failure or change found by a scheduled job |
 
 ## Adding or changing a value
 

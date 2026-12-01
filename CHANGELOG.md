@@ -3,6 +3,14 @@
 All notable changes to this repo. Versions follow [Semantic Versioning](https://semver.org); merging a pull request
 that adds a version section here tags and releases it.
 
+## [Unreleased]
+
+### Added
+- Scheduled SerpVet jobs: stacks serpvet-monitor (search-engine check) and serpvet-drift (results drift on the
+  shopper queries), Git-backed to the SerpVet repo's run-once jobs compose with fixed Environments, and Komodo
+  Procedures that run them daily at 07:10 and on Mondays at 07:40 New York time, switched on. Failures and changes
+  alert through the n8n workflow "SerpVet alerts to email" (Komodo secret variable `SERPVET_ALERT_WEBHOOK`).
+
 ## [0.1.2] - 2026-11-30
 
 ### Fixed
