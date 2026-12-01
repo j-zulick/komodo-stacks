@@ -6,6 +6,8 @@ that adds a version section here tags and releases it.
 ## [Unreleased]
 
 ### Changed
+- crawlee-stack moves to crawlee-server 2.3.1, the standard image (was 2.3.0; sizing unchanged, 768 MB). 2.3.1 fixes
+  browser mode, which this stack doesn't use yet; it matches the release Hermes's deploy check expects. Rollback: 2.3.0 or 2.2.1.
 - crawlee-stack runs crawlee-server 2.3.0, the standard image (was 2.2.1); sizing unchanged (768 MB). Rollback: set
   the tag back to 2.2.1 and Deploy. The `2.3.0-browser` image (Chromium, 2 GB, 1 GB shared memory, init) follows in a
   later pull request, once SerpVet v0.13.0 uses browser mode and server-a has the memory headroom.
