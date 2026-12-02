@@ -115,10 +115,13 @@ services:
     mem_limit: 1g
     cpus: 1.0
     pids_limit: 256
+    # /health launches a browser and loads a test page: measured 7-16 s on server-a (Dec 1). Same cadence as the
+    # original container (every 15 min, 30 s timeout); the start period covers the browser download on a fresh container.
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8191/health"]
-      interval: 30s
-      timeout: 5s
+      test: ["CMD-SHELL", "curl -fsS -m 30 http://127.0.0.1:8191/health"]
+      interval: 15m
+      timeout: 30s
+      start_period: 2m
       retries: 3
 
 networks:

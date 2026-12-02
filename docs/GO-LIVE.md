@@ -90,7 +90,8 @@ smallest risk first (byparr, which nothing calls; nli-scorer; camoufox-reader; r
 3. **Stop and rename.** `docker stop <name>`, then `docker rename <name> <name>-pre-komodo`. The old container is
    kept, not removed.
 4. **Deploy that one service** (Deploy with only that service selected).
-5. **Check.** Done when the container runs with its health check healthy (byparr `/health`, nli-scorer `/healthz`),
+5. **Check.** Check from the Docker bridge address, not `127.0.0.1`: the Komodo agent runs in its own container.
+   Done when the container runs with its health check healthy (byparr `/health` plus one real fetch, nli-scorer `/healthz`),
    camoufox-reader answers on its port, and research-extractor's socket appears in the shared folder and the
    SerpVet gateway's own health check stays green.
 6. **Roll back if needed.** Stop the new container (`docker stop <name>`), rename it aside, rename
@@ -102,9 +103,11 @@ The `*-pre-komodo` containers stay stopped until the owner reviews every release
 
 Both run from compose folders on server-a whose files hold credentials, so they stay out of the sync
 (`sync-pending/README.md`). In Komodo, create a stack with **Files on host** on, the run directory set to that
-folder, the compose file named, and the project name the containers already carry (`windmill`, `docker`). Save it
-without deploying: Komodo then lists the running containers under the stack. Done when the stack shows them
-running and nothing restarted. Deploying it later re-runs `docker compose up -d` in the same folder.
+folder, the compose file named, and the project name the containers already carry (`windmill`, `docker`). Set the
+Environment file name to `.komodo-stack.env` so a deploy never overwrites the project's own `.env`. Save it without
+deploying. The agent must be able to read the folder at the same path (Komodo's agent container mounts only its own
+folder by default); until it can, the stack shows down while its containers keep running. Done when the stack lists
+the running containers and nothing restarted. Deploying it later re-runs `docker compose up -d` in the same folder.
 
 ## Ports
 

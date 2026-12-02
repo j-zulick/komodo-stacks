@@ -5,6 +5,21 @@ that adds a version section here tags and releases it.
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-01
+
+### Fixed
+- byparr's health check: `/health` launches a browser and took 7-16 s on server-a, so the 5 s timeout marked a working
+  container unhealthy. It now runs every 15 minutes with a 30 s timeout like the original container, plus a 2 minute
+  start period for the browser download on a fresh container.
+
+### Live
+- research-helpers runs nli-scorer, camoufox-reader, research-extractor and byparr under Komodo (Dec 1, 03:11-03:16 UTC).
+  Each replaced container is kept stopped as `<name>-pre-komodo`. byparr fetched a test page through the new container.
+- serpvet's Environment is in the live sync; with the variables filled in it is identical to what ran before, so
+  nothing restarted.
+- windmill and dify stacks exist in Komodo without a deploy; they show down until the agent can read their folders
+  (see `sync-pending/README.md`).
+
 ## [0.2.0] - 2026-12-01
 
 ### Added
