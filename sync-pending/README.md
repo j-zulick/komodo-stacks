@@ -22,5 +22,11 @@ without recreating them. Their settings live in Komodo only:
 | windmill | yes | the Windmill folder on server-a | `docker-compose.yml` | `windmill` |
 | dify | yes | Dify's `docker` folder on server-a | `docker-compose.yaml` | `docker` |
 
+The Komodo agent on server-a runs in a container that mounts only its own folder, so it cannot read these two
+folders yet: both stacks exist (created Dec 1, never deployed) but show as down while their containers run normally.
+They become readable once the agent mounts each folder at the same path, a change to Komodo's own compose that
+restarts only the agent. Until then, nobody deploys them from Komodo. Each stack writes its Komodo Environment to
+`.komodo-stack.env`, so a future deploy can never overwrite the project's own `.env`.
+
 Moving either into the sync means first taking its credentials out of the host files into Komodo variables.
 That is a later release.
