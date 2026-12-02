@@ -1,0 +1,26 @@
+# Komodo Resource Sync: stack "serpvet-site". Conventions: sync/README.md.
+# A run-once SerpVet job with a fixed Environment, started daily by Procedure "serpvet-site-check" (sync/procedures/).
+# JOB=site checks the public site end to end: pages, health, a search, its limits, blocked routes, and that the visitor
+# client is refused every Google and paid route (it makes no Google or paid call). It reads the visitor token read-only
+# from the web apps' token folder and never prints it. Its own stack, so serpvet-ops keeps whatever job it was set to.
+# A deploy succeeds once the job container starts; the job reports problems itself through ALERT_WEBHOOK.
+
+[[stack]]
+name = "serpvet-site"
+description = "SerpVet daily public-site check (run-once job)"
+tags = ["research", "jobs"]
+[stack.config]
+server = "server-a"
+repo = "j-zulick/serpvet"
+branch = "main"
+file_paths = ["deploy/komodo/serpvet-ops.stack.yaml"]
+reclone = true
+environment = """
+JOB=site
+REF=main
+SITE_URL=https://serpvet.com
+SERPVET_SECRETS_DIR=[[SERPVET_SECRETS_DIR]]
+SERPVET_APP_SECRETS_DIR=[[SERPVET_APP_SECRETS_DIR]]
+SERPVET_BENCH_OUT_DIR=[[SERPVET_BENCH_OUT_DIR]]
+ALERT_WEBHOOK=[[SERPVET_ALERT_WEBHOOK]]
+"""
