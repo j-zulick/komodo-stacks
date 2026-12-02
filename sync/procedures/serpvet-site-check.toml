@@ -1,0 +1,23 @@
+# Komodo Resource Sync: procedure "serpvet-site-check". Conventions: sync/README.md.
+# Daily at 06:25 New York time, a quiet hour before the 07:10 engine check: run the serpvet-site job.
+# Komodo cron has a seconds field (sec min hour dom mon dow).
+# Failures alert through the n8n workflow "SerpVet alerts to email" (SERPVET_ALERT_WEBHOOK); the job itself sends them.
+
+[[procedure]]
+name = "serpvet-site-check"
+description = "Daily SerpVet public-site check; failures alert through n8n by email"
+tags = ["research", "jobs"]
+[procedure.config]
+schedule_format = "Cron"
+schedule = "0 25 6 * * *"
+schedule_timezone = "America/New_York"
+schedule_enabled = true
+schedule_alert = false
+failure_alert = true
+
+[[procedure.config.stage]]
+name = "Run the public-site check"
+enabled = true
+executions = [
+  { execution.type = "DeployStack", execution.params.stack = "serpvet-site", enabled = true },
+]

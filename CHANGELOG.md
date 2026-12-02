@@ -5,6 +5,12 @@ that adds a version section here tags and releases it.
 
 ## [Unreleased]
 
+### Added
+- Scheduled public-site check: stack serpvet-site runs SerpVet's run-once `JOB=site` against the public site (pages,
+  health, a search, its limits, blocked routes, and the visitor client refused every Google and paid route; no Google or
+  paid call), and Procedure `serpvet-site-check` runs it daily at 06:25 New York time. Its own stack, like
+  serpvet-monitor, so serpvet-ops keeps its job settings. Alerts go to the same webhook (`SERPVET_ALERT_WEBHOOK`).
+
 ### Fixed
 - serpvet's Environment carries the two settings SerpVet v0.24.0 added live on Dec 2: `RESEARCH_OPEN_ONLY_CLIENTS=public-site`
   (the public site's client may only use open searches) and `COMPOSE_PROFILES=public` (starts the public service). Without

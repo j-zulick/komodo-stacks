@@ -19,6 +19,7 @@ Servers carry generic labels here; the private names, addresses and sizes are ke
 | serpvet | server-a | SerpVet repo (`deploy/komodo/serpvet.stack.yaml`) | every Environment value is a Komodo variable, including YaCy and the local planner; deploy only after a release's images are published |
 | serpvet-monitor | server-a | SerpVet repo (`deploy/komodo/serpvet-ops.stack.yaml`) | run-once search-engine check, started daily by Procedure `serpvet-engine-check` |
 | serpvet-drift | server-a | SerpVet repo (`deploy/komodo/serpvet-ops.stack.yaml`) | run-once results drift check, started weekly by Procedure `serpvet-drift-check` |
+| serpvet-site | server-a | SerpVet repo (`deploy/komodo/serpvet-ops.stack.yaml`) | run-once public-site check (JOB=site against the public site), started daily by Procedure `serpvet-site-check` |
 | firecrawl-stack | server-b | Firecrawl fork (`j-zulick/firecrawl`) | the fork keeps its own compose; this repo holds the stack settings |
 | redis-firecrawl-stack | server-b | `stacks/redis-firecrawl-stack` | on Firecrawl's network, no published port |
 | build n8n-custom | server-a | `stacks/n8n-compose/Dockerfile` | same Dockerfile as the n8n stack |

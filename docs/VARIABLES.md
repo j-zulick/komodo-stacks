@@ -19,8 +19,8 @@ Stacks in [`sync/`](../sync) refer to these by name as `[[NAME]]`. Values live o
 | `FIRECRAWL_POSTGRES_PASSWORD` | yes | firecrawl-stack | Password for Firecrawl's queue database |
 | `SERPVET_SEARXNG_SECRET` | yes | serpvet | SearXNG secret key |
 | `SERPVET_OPENROUTER_API_KEY` | yes | serpvet | Model key for SerpVet research answers |
-| `SERPVET_SECRETS_DIR` | no | serpvet | Host folder with the gateway's client tokens |
-| `SERPVET_APP_SECRETS_DIR` | no | serpvet | Host folder with the web app's gateway token |
+| `SERPVET_SECRETS_DIR` | no | serpvet, serpvet-monitor, serpvet-drift, serpvet-site | Host folder with the gateway's client tokens |
+| `SERPVET_APP_SECRETS_DIR` | no | serpvet, serpvet-site | Host folder with the web apps' gateway tokens (serpvet-site reads the visitor token, read-only) |
 | `SERPVET_SEED_STATE_DIR` | no | serpvet | Host folder the one-shot state seed copies from |
 | `SERPVET_EXTRACTOR_DIR` | no | serpvet, research-helpers | Host folder shared with the page-extractor worker |
 | `SERPVET_RESEARCH_WORKER_SOCKET` | no | serpvet | Socket path of the extractor worker |
@@ -35,8 +35,8 @@ Stacks in [`sync/`](../sync) refer to these by name as `[[NAME]]`. Values live o
 | `SERPVET_PLANNER_URL` | no | serpvet | Address of the local planning model on the private network |
 | `SERPVET_RESEARCH_ENGINES` | no | serpvet | Search engines SerpVet queries by default |
 | `SERPVET_APP_URL` | no | serpvet | Address the gateway uses to reach the web app |
-| `SERPVET_BENCH_OUT_DIR` | no | serpvet-monitor, serpvet-drift | Host folder the run-once jobs write their results to |
-| `SERPVET_ALERT_WEBHOOK` | yes | serpvet-monitor, serpvet-drift | n8n webhook that emails a failure or change found by a scheduled job |
+| `SERPVET_BENCH_OUT_DIR` | no | serpvet-monitor, serpvet-drift, serpvet-site | Host folder the run-once jobs write their results to |
+| `SERPVET_ALERT_WEBHOOK` | yes | serpvet-monitor, serpvet-drift, serpvet-site | n8n webhook that emails a failure or change found by a scheduled job |
 
 ## Adding or changing a value
 
