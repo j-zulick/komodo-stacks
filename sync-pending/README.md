@@ -1,7 +1,26 @@
 # Outside the sync on purpose
 
-**serpvet-ops** (server-a) runs SerpVet's one-shot jobs: benchmarks, SERP studies and checks. Its compose comes from
-the SerpVet repo (`deploy/komodo/serpvet-ops.stack.yaml`), but its Environment holds the job to run and that job's
-inputs (`JOB`, the question, test URLs), which change from run to run. A Resource Sync would reset them to whatever
-a TOML file says on every execute, so this stack is Git-backed once in Komodo and keeps its Environment there.
-Scheduled runs (0.3.0) set the job inputs through a Komodo Procedure instead.
+These stacks are in Komodo but not in the Resource Sync, each for a stated reason.
+
+**serpvet-ops** (server-a) runs SerpVet's one-shot jobs on demand: benchmarks, SERP studies and checks. Its compose
+comes from the SerpVet repo (`deploy/komodo/serpvet-ops.stack.yaml`), but its Environment holds the job to run and
+that job's inputs (`JOB`, the question, test URLs), which change from run to run. A Resource Sync would reset them on
+every execute, so this stack keeps its Environment in Komodo. The scheduled jobs use their own fixed-Environment
+stacks instead (serpvet-monitor and serpvet-drift, in `sync/`).
+
+**n8n-compose** (server-a) is on hold by the owner's decision. `stacks/n8n-compose` describes it, but the stack is
+not cut over to the repo and nothing here changes it.
+
+**windmill** and **dify** (server-a) are adopted in place. Each was started with `docker compose` from a folder on
+the host whose compose and environment files hold credentials, so those files stay on the host instead of in this
+public repo. Komodo manages each as a "files on host" stack that points at that folder, under the compose project
+name the containers already carry (`windmill` and `docker`), so Komodo shows and controls the running containers
+without recreating them. Their settings live in Komodo only:
+
+| Komodo stack | Files on host | Run directory | File | Project name |
+|---|---|---|---|---|
+| windmill | yes | the Windmill folder on server-a | `docker-compose.yml` | `windmill` |
+| dify | yes | Dify's `docker` folder on server-a | `docker-compose.yaml` | `docker` |
+
+Moving either into the sync means first taking its credentials out of the host files into Komodo variables.
+That is a later release.

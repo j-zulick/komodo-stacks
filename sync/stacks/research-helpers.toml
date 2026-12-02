@@ -1,0 +1,18 @@
+# Komodo Resource Sync: stack "research-helpers". Conventions: sync/README.md.
+# Local images, so no pull on deploy. Deploy one service at a time during the cutover (docs/GO-LIVE.md).
+
+[[stack]]
+name = "research-helpers"
+description = "Helper services the SerpVet gateway calls: support scoring, page extraction, browser reader, Byparr"
+tags = ["research"]
+[stack.config]
+server = "server-a"
+repo = "j-zulick/komodo-stacks"
+branch = "main"
+run_directory = "stacks/research-helpers"
+file_paths = ["compose.yaml"]
+reclone = true
+auto_pull = false
+environment = """
+EXTRACTOR_DIR=[[SERPVET_EXTRACTOR_DIR]]
+"""

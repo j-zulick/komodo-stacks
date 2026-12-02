@@ -77,6 +77,41 @@ pull request → CI (privacy scan, sync check, compose validation) → squash-me
 - **Stacks whose compose lives in another repo** (serpvet, firecrawl-stack): that repo's release is the upgrade.
   Deploy from Komodo once its images are published; a Deploy takes whatever the tracked branch holds at that moment.
 
+## Adopting containers started with `docker run` (research-helpers, 0.2.0)
+
+The four helper containers were started by hand, each with its own name, ports and limits. The stack keeps those
+names, so the old container must be out of the way before Komodo can start its copy. One service at a time,
+smallest risk first (byparr, which nothing calls; nli-scorer; camoufox-reader; research-extractor last):
+
+1. **Snapshot.** Save `docker inspect <name>` to the operator's local vault and note the image ID it runs.
+2. **Pin the image.** Tag the image ID the container runs (from `docker inspect`, not its configured tag, which has
+   since moved for two of the four) with the tag the compose file uses (`local/<name>:komodo-20261201`), so the
+   stack runs exactly the code that runs now. The stack never pulls (`auto_pull = false`).
+3. **Stop and rename.** `docker stop <name>`, then `docker rename <name> <name>-pre-komodo`. The old container is
+   kept, not removed.
+4. **Deploy that one service** (Deploy with only that service selected).
+5. **Check.** Done when the container runs with its health check healthy (byparr `/health`, nli-scorer `/healthz`),
+   camoufox-reader answers on its port, and research-extractor's socket appears in the shared folder and the
+   SerpVet gateway's own health check stays green.
+6. **Roll back if needed.** Stop the new container (`docker stop <name>`), rename it aside, rename
+   `<name>-pre-komodo` back and `docker start` it; run the same check.
+
+The `*-pre-komodo` containers stay stopped until the owner reviews every release; nothing is deleted before that.
+
+## Adopting a compose project in place (windmill, dify)
+
+Both run from compose folders on server-a whose files hold credentials, so they stay out of the sync
+(`sync-pending/README.md`). In Komodo, create a stack with **Files on host** on, the run directory set to that
+folder, the compose file named, and the project name the containers already carry (`windmill`, `docker`). Save it
+without deploying: Komodo then lists the running containers under the stack. Done when the stack shows them
+running and nothing restarted. Deploying it later re-runs `docker compose up -d` in the same folder.
+
+## Ports
+
+No firewall or published-port change ships in 0.2.0. A port is closed only after a check shows nothing uses it,
+as its own gated step: record the current rule, apply the change, confirm every service that uses the host still
+answers, and restore the recorded rule if anything fails.
+
 ## Rollback for the whole repo
 
 Disable the Resource Sync. Stacks keep their last applied settings and keep running; re-import any exported TOML to
