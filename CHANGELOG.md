@@ -5,7 +5,27 @@ that adds a version section here tags and releases it.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-01
+
+### Added
+- Stack research-helpers (server-a): the four helper services the SerpVet gateway calls, which ran from `docker run`
+  until now (support scoring, page extraction, browser reader, Byparr). Same container names, ports, limits and
+  hardening; local images pinned by tag, never pulled. The go-live runbook adopts them one at a time, keeping each
+  old container stopped as `<name>-pre-komodo` for rollback.
+- serpvet's Environment carries the seven settings added live on Dec 1 (Google location, YaCy address, password and
+  switch, local planner address, default engines, app address), each as a Komodo variable, so executing the live
+  sync no longer resets them.
+- Windmill and Dify are adopted in place as Komodo stacks with their files on the host (they hold credentials),
+  documented in `sync-pending/README.md`.
+- Scheduled SerpVet jobs: stacks serpvet-monitor (search-engine check) and serpvet-drift (results drift on the
+  shopper queries), Git-backed to the SerpVet repo's run-once jobs compose with fixed Environments, and Komodo
+  Procedures that run them daily at 07:10 and on Mondays at 07:40 New York time, switched on. Failures and changes
+  alert through the n8n workflow "SerpVet alerts to email" (Komodo secret variable `SERPVET_ALERT_WEBHOOK`).
+- Runbook sections for adopting `docker run` containers, adopting compose projects in place, and gated port changes.
+
 ### Changed
+- The privacy scan accepts a short, named list of public identifiers that look random (the support scorer's
+  Hugging Face model ID), with a test.
 - crawlee-stack runs crawlee-server 2.3.1-browser (was 2.3.1 standard) so SerpVet 0.15.0 can crawl with render "browser" and
   desktop/mobile/tablet views: init process, 1 GB shared memory, 2 GB memory limit, 2 CPUs, 512 MB `/tmp`, 512 processes,
   2 Chromium pages at once. Deploy only with about 2 GB available on server-a. Rollback: the standard 2.3.1 image with
@@ -16,11 +36,10 @@ that adds a version section here tags and releases it.
   the tag back to 2.2.1 and Deploy. The `2.3.0-browser` image (Chromium, 2 GB, 1 GB shared memory, init) follows in a
   later pull request, once SerpVet v0.13.0 uses browser mode and server-a has the memory headroom.
 
-### Added
-- Scheduled SerpVet jobs: stacks serpvet-monitor (search-engine check) and serpvet-drift (results drift on the
-  shopper queries), Git-backed to the SerpVet repo's run-once jobs compose with fixed Environments, and Komodo
-  Procedures that run them daily at 07:10 and on Mondays at 07:40 New York time, switched on. Failures and changes
-  alert through the n8n workflow "SerpVet alerts to email" (Komodo secret variable `SERPVET_ALERT_WEBHOOK`).
+### Not in this release
+- server-c (YaCy and the local model): Komodo did not reach its agent, so its stacks wait until it shows Ok.
+- n8n is on hold; its stack and files are unchanged.
+- No firewall or published-port changes.
 
 ## [0.1.2] - 2026-11-30
 

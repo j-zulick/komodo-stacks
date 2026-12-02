@@ -29,6 +29,8 @@ SKIP_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".ico", ".pdf", ".zip", ".gz"}
 
 ALLOWED_IPS = {"127.0.0.1", "0.0.0.0", "172.17.0.1"}
 ALLOWED_HOME = {"/home/node"}
+# Public identifiers that look random but are not secrets (a Hugging Face model ID). Add only public names here.
+ALLOWED_TOKENS = {"MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli"}
 ALLOWED_EMAILS = {"129996441+j-zulick@users.noreply.github.com", "noreply@anthropic.com", "noreply@github.com"}
 
 IP_RE = re.compile(r"(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?![\w.]*\d)")
@@ -119,6 +121,8 @@ def scan_text(text: str, rel: str, terms: set[str]) -> list[str]:
             s = m.group(0)
             context = line[max(0, m.start() - 8): m.start()]
             if "sha256" in context or "@sha256" in line:
+                continue
+            if s in ALLOWED_TOKENS:
                 continue
             if re.fullmatch(r"[A-Z0-9_]+|[a-z0-9_-]+", s.split("=", 1)[0]):
                 continue  # identifiers such as SOME_SETTING_NAME or some-file-name

@@ -1,48 +1,61 @@
 # Inventory
 
-Every container stack on the three servers, as found on 2026-11-30 through Komodo's API (read only).
+Every container stack on the three servers, read through Komodo's API (read only). Last checked 2026-12-01.
 Servers carry generic labels here; the private names, addresses and sizes are kept out of this public repo.
 
 | Server | Role | In Komodo |
 |---|---|---|
 | server-a | Main host: Komodo Core, automation, research services | yes |
 | server-b | Firecrawl worker | yes |
-| server-c | Self-hosted search index (YaCy) and a local model, on server-a's private network | joining in 0.2.0 |
+| server-c | Self-hosted search index (YaCy) and a local model, on server-a's private network | not yet: Komodo could not reach its agent (see below) |
 
-## Managed from this repo (0.1.0)
+## Managed from this repo (live Resource Sync)
 
 | Stack | Server | Source of its compose | Notes |
 |---|---|---|---|
 | crawlee-stack | server-a | `stacks/crawlee-stack` | crawlee-server 2.3.1-browser (Chromium: 2 GB, 1 GB shm, init; rollback: 2.3.1 standard); secrets mounted read-only from files |
-| n8n-compose | server-a | `stacks/n8n-compose` | n8n 1.123.10 built from the pinned Dockerfile |
 | redis-stack | server-a | `stacks/redis-stack` | password from a secret variable; port bind set by a variable |
+| research-helpers | server-a | `stacks/research-helpers` | support scoring, page extraction, browser reader, Byparr; joins in 0.2.0, one service at a time |
+| serpvet | server-a | SerpVet repo (`deploy/komodo/serpvet.stack.yaml`) | every Environment value is a Komodo variable, including YaCy and the local planner; deploy only after a release's images are published |
+| serpvet-monitor | server-a | SerpVet repo (`deploy/komodo/serpvet-ops.stack.yaml`) | run-once search-engine check, started daily by Procedure `serpvet-engine-check` |
+| serpvet-drift | server-a | SerpVet repo (`deploy/komodo/serpvet-ops.stack.yaml`) | run-once results drift check, started weekly by Procedure `serpvet-drift-check` |
 | firecrawl-stack | server-b | Firecrawl fork (`j-zulick/firecrawl`) | the fork keeps its own compose; this repo holds the stack settings |
 | redis-firecrawl-stack | server-b | `stacks/redis-firecrawl-stack` | on Firecrawl's network, no published port |
-| build n8n-custom | server-a | `stacks/n8n-compose/Dockerfile` | same Dockerfile as the stack |
-| serpvet | server-a | SerpVet repo (`deploy/komodo/serpvet.stack.yaml`) | Git-backed since 0.1.1; every Environment value is a Komodo variable; follows SerpVet main, so deploy only after a release's images are published |
+| build n8n-custom | server-a | `stacks/n8n-compose/Dockerfile` | same Dockerfile as the n8n stack |
 
 ## In Komodo, deliberately outside the sync
 
 | Stack | Server | Why |
 |---|---|---|
-| serpvet-ops | server-a | Git-backed to the SerpVet repo, but its Environment holds per-run job inputs; see [`sync-pending/README.md`](../sync-pending/README.md) |
+| n8n-compose | server-a | on hold by the owner's decision; `stacks/n8n-compose` describes it, but it is not cut over |
+| serpvet-ops | server-a | Git-backed to the SerpVet repo, but its Environment holds per-run job inputs |
+| windmill | server-a | adopted in place in 0.2.0: its compose and settings stay in their folder on the host, which holds credentials |
+| dify | server-a | adopted in place in 0.2.0, same reason |
 
-## Running outside Komodo (moved under it in 0.2.0, one at a time)
+See [`sync-pending/README.md`](../sync-pending/README.md).
+
+## Running outside Komodo
 
 | Group | Server | Containers | Plan |
 |---|---|---|---|
-| Windmill | server-a | server, 4 workers, LSP, Postgres | stack `windmill` from upstream compose, pinned image digest |
-| Dify | server-a | api, worker, web, sandbox, Postgres, Redis, Weaviate, SSRF proxy, SearXNG | stack `dify`; confirm it is still used before moving it |
-| Research helpers | server-a | byparr, camoufox-reader, nli-scorer, research-extractor, web-search-health runner | stack `research-helpers`; confirm which are still called now that SerpVet runs its own reader |
-| Orphan | server-a | a Traefik container left over from an older n8n compose | the current n8n compose no longer defines it; remove it after confirming nothing routes through it |
+| Web-search health runner | server-a | one container that hands its reports to n8n | stays as is while n8n is on hold |
+| Orphan | server-a | a Traefik container left over from an older n8n compose | the current compose no longer defines it; it is stopped only after a check shows nothing routes through it |
 | Komodo itself | server-a | core, MongoDB, periphery | documented, deliberately not managed by Komodo (a bad deploy could lock Komodo out of itself) |
+
+## server-c
+
+The agent starts and answers on the private network, but Komodo Core still saw the server as not reachable after
+90 seconds, so the setup rolled it back and left server-c unchanged. The likely cause is the agent's passkey or its
+http/https address. SerpVet already reaches YaCy and the local model directly over the private network
+(`SERPVET_YACY_URL`, `SERPVET_PLANNER_URL`), and YaCy's admin password is a Komodo secret (`SERPVET_YACY_PASSWORD`).
+Once Komodo shows server-c as Ok, its stacks join this repo.
 
 ## Stopped containers kept for rollback
 
-Older gateway, research app, reader, extractor and crawler containers (`*-before-*`, `*-old`, `keep-*`) are stopped
-and kept as rollback points. They are left alone until the stack that replaced each one has been healthy for 7 days.
+Older gateway, research app, reader and extractor containers (`*-before-*`, `keep-*`) are stopped and kept as
+rollback points. The research-helpers cutover keeps each replaced container stopped as `<name>-pre-komodo`.
+Nothing is deleted until the owner has reviewed every release.
 
 ## Not found on these servers
 
-No self-hosted Langfuse and no Hermes containers run on server-a or server-b; server-c is checked when it joins
-Komodo in 0.2.0.
+No self-hosted Langfuse and no Hermes containers run on server-a or server-b.

@@ -22,12 +22,19 @@ Stacks in [`sync/`](../sync) refer to these by name as `[[NAME]]`. Values live o
 | `SERPVET_SECRETS_DIR` | no | serpvet | Host folder with the gateway's client tokens |
 | `SERPVET_APP_SECRETS_DIR` | no | serpvet | Host folder with the web app's gateway token |
 | `SERPVET_SEED_STATE_DIR` | no | serpvet | Host folder the one-shot state seed copies from |
-| `SERPVET_EXTRACTOR_DIR` | no | serpvet | Host folder shared with the page-extractor worker |
+| `SERPVET_EXTRACTOR_DIR` | no | serpvet, research-helpers | Host folder shared with the page-extractor worker |
 | `SERPVET_RESEARCH_WORKER_SOCKET` | no | serpvet | Socket path of the extractor worker |
 | `SERPVET_RESEARCH_BROKER_SOCKET` | no | serpvet | Socket path of the extractor broker |
 | `SERPVET_RESEARCH_ALLOWED_HOSTS` | no | serpvet | Host names the gateway answers to |
 | `SERPVET_CRAWLEE_URL` | no | serpvet | Address of the crawl API on the private network |
 | `SERPVET_NLI_URL` | no | serpvet | Address of the support-scoring service on the private network |
+| `SERPVET_GOOGLE_LOCATION` | no | serpvet | Default place SerpVet uses for Google searches |
+| `SERPVET_YACY_URL` | no | serpvet | Address of the self-hosted YaCy index on the private network |
+| `SERPVET_YACY_PASSWORD` | yes | serpvet | YaCy admin password |
+| `SERPVET_YACY_DISABLED` | no | serpvet | Switch that turns the YaCy engine off without a redeploy of the code |
+| `SERPVET_PLANNER_URL` | no | serpvet | Address of the local planning model on the private network |
+| `SERPVET_RESEARCH_ENGINES` | no | serpvet | Search engines SerpVet queries by default |
+| `SERPVET_APP_URL` | no | serpvet | Address the gateway uses to reach the web app |
 | `SERPVET_BENCH_OUT_DIR` | no | serpvet-monitor, serpvet-drift | Host folder the run-once jobs write their results to |
 | `SERPVET_ALERT_WEBHOOK` | yes | serpvet-monitor, serpvet-drift | n8n webhook that emails a failure or change found by a scheduled job |
 

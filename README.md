@@ -12,9 +12,9 @@ flowchart LR
   merge --> hook["Webhook"]
   hook --> core["Komodo Core<br/>Resource Sync reads sync/"]
   vars[("Komodo Variables<br/>secrets, write-only")] -. "[[NAME]]" .-> core
-  core -- "deploy" --> a["server-a<br/>crawl API · n8n · Redis · research gateway"]
+  core -- "deploy" --> a["server-a<br/>crawl API · research gateway · helpers · Redis"]
   core -- "deploy" --> b["server-b<br/>Firecrawl · Redis"]
-  core -- "deploy (0.2.0)" --> c["server-c<br/>search index · local model"]
+  core -. "joins once its agent is reachable" .-> c["server-c<br/>search index · local model"]
   a <-. "private network" .-> c
 ```
 

@@ -47,6 +47,9 @@ class CheckPublic(unittest.TestCase):
     def test_high_entropy_string(self):
         self.assertIn("key", rules("value " + "q8Zr2LmX0vT9wB4n" + "K7pD1sF6hJ3gY5cA"))
 
+    def test_allowed_public_token(self):
+        self.assertEqual(rules("NLI_MODEL: " + next(iter(cp.ALLOWED_TOKENS)) + "\n"), [])
+
     def test_inline_secret(self):
         self.assertIn("inline-secret", rules("POSTGRES_PASSWORD=" + "hunter2x"))
         self.assertIn("inline-secret", rules("command: redis-server --require" + "pass s3cretvalue"))
