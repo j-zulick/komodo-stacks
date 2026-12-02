@@ -5,6 +5,11 @@ that adds a version section here tags and releases it.
 
 ## [Unreleased]
 
+### Fixed
+- serpvet's Environment carries the two settings SerpVet v0.24.0 added live on Dec 2: `RESEARCH_OPEN_ONLY_CLIENTS=public-site`
+  (the public site's client may only use open searches) and `COMPOSE_PROFILES=public` (starts the public service). Without
+  them, executing the live sync would turn the public site off and remove that restriction.
+
 ## [0.2.1] - 2026-12-01
 
 ### Fixed
