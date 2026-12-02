@@ -24,6 +24,8 @@ that adds a version section here tags and releases it.
 - Runbook sections for adopting `docker run` containers, adopting compose projects in place, and gated port changes.
 
 ### Changed
+- The privacy scan accepts a short, named list of public identifiers that look random (the support scorer's
+  Hugging Face model ID), with a test.
 - crawlee-stack runs crawlee-server 2.3.1-browser (was 2.3.1 standard) so SerpVet 0.15.0 can crawl with render "browser" and
   desktop/mobile/tablet views: init process, 1 GB shared memory, 2 GB memory limit, 2 CPUs, 512 MB `/tmp`, 512 processes,
   2 Chromium pages at once. Deploy only with about 2 GB available on server-a. Rollback: the standard 2.3.1 image with
