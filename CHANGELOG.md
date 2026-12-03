@@ -5,7 +5,13 @@ that adds a version section here tags and releases it.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-03
+
 ### Added
+- Scheduled public-site check: stack serpvet-site runs SerpVet's run-once `JOB=site` against the public site (pages,
+  health, a search, its limits, blocked routes, and the visitor client refused every Google and paid route; no Google or
+  paid call), and Procedure `serpvet-site-check` runs it daily at 06:25 New York time. Its own stack, like
+  serpvet-monitor, so serpvet-ops keeps its job settings. Alerts go to the same webhook (`SERPVET_ALERT_WEBHOOK`).
 - serpvet: PageVet page guard switched on through the stack Environment: `COMPOSE_PROFILES=public,pagevet`,
   `RESEARCH_PAGEVET_URL=http://pagevet:8790`, `RESEARCH_PAGEVET_REQUIRED=true` (a page the guard cannot check never
   reaches a model). Takes effect only with SerpVet's stack file carrying the `pagevet` service (PageVet 0.5.0 image,
@@ -13,12 +19,6 @@ that adds a version section here tags and releases it.
 - serpvet: the settings the SerpVet chats added live in the Komodo UI on Dec 3, so a sync keeps them:
   `RESEARCH_ANSWER_ENGINES_DAILY_USD=1` (the daily spend cap for the answer engines) and `GEMINI_API_KEY` from the
   secret variable `SERPVET_GEMINI_API_KEY` (grounded answers).
-
-### Added
-- Scheduled public-site check: stack serpvet-site runs SerpVet's run-once `JOB=site` against the public site (pages,
-  health, a search, its limits, blocked routes, and the visitor client refused every Google and paid route; no Google or
-  paid call), and Procedure `serpvet-site-check` runs it daily at 06:25 New York time. Its own stack, like
-  serpvet-monitor, so serpvet-ops keeps its job settings. Alerts go to the same webhook (`SERPVET_ALERT_WEBHOOK`).
 
 ### Fixed
 - serpvet's Environment carries the two settings SerpVet v0.24.0 added live on Dec 2: `RESEARCH_OPEN_ONLY_CLIENTS=public-site`
