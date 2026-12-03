@@ -30,6 +30,7 @@ Stacks in [`sync/`](../sync) refer to these by name as `[[NAME]]`. Values live o
 | `SERPVET_NLI_URL` | no | serpvet | Address of the support-scoring service on the private network |
 | `SERPVET_GOOGLE_LOCATION` | no | serpvet | Default place SerpVet uses for Google searches |
 | `SERPVET_YACY_URL` | no | serpvet | Address of the self-hosted YaCy index on the private network |
+| `SERPVET_GEMINI_API_KEY` | yes | serpvet | Gemini API key for grounded answers |
 | `SERPVET_YACY_PASSWORD` | yes | serpvet | YaCy admin password |
 | `SERPVET_YACY_DISABLED` | no | serpvet | Switch that turns the YaCy engine off without a redeploy of the code |
 | `SERPVET_PLANNER_URL` | no | serpvet | Address of the local planning model on the private network |
