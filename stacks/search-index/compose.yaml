@@ -1,0 +1,52 @@
+# server-c: the self-hosted search index (YaCy) and a small local planning model that SerpVet calls over the private
+# network. Matches the running containers (checked with docker inspect, Dec 3).
+# Komodo runs this file under the compose project name the containers already carry (set on the Komodo stack, not
+# here), so the volumes (model cache, YaCy index) carry over. See sync-pending/README.md.
+# Images are the ones already on the host: the stack never pulls (auto_pull off on the Komodo stack), so the floating
+# tags below resolve to the current local images until someone upgrades them on purpose.
+# Ports bind to loopback and to server-c's private address only (PRIVATE_BIND, set from a Komodo variable).
+
+x-common: &common
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: { max-size: "50m", max-file: "3" }
+
+services:
+  # Local planning model (llama.cpp server, OpenAI-compatible) used by SerpVet's research planner.
+  model:
+    <<: *common
+    image: ghcr.io/ggml-org/llama.cpp:server
+    command: ["-hf", "unsloth/Qwen3-1.7B-GGUF:Q4_K_M", "--jinja", "--reasoning-budget", "0",
+              "-c", "4096", "-t", "2", "--host", "0.0.0.0", "--port", "8080"]
+    environment:
+      LLAMA_ARG_HOST: 0.0.0.0
+      LLAMA_ARG_PORT: "8080"
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "${PRIVATE_BIND:?set PRIVATE_BIND in the Komodo stack Environment}:8080:8080"
+    volumes:
+      - model_cache:/root/.cache
+    mem_limit: 2g
+    cpus: 2.0
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+
+  # YaCy: SerpVet's own search index (Digest login; the admin password lives in YaCy's data volume).
+  yacy:
+    <<: *common
+    image: yacy/yacy_search_server:latest
+    environment:
+      YACY_JAVA_OPTS: -Xmx1024m
+    ports:
+      - "127.0.0.1:8090:8090"
+      - "${PRIVATE_BIND}:8090:8090"
+    volumes:
+      - yacy_data:/opt/yacy_search_server/DATA
+    mem_limit: 1536m
+    cpus: 1.0
+
+volumes:
+  model_cache:
+  yacy_data:

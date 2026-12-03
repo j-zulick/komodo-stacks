@@ -7,7 +7,7 @@ Servers carry generic labels here; the private names, addresses and sizes are ke
 |---|---|---|
 | server-a | Main host: Komodo Core, automation, research services | yes |
 | server-b | Firecrawl worker | yes |
-| server-c | Self-hosted search index (YaCy) and a local model, on server-a's private network | not yet: Komodo could not reach its agent (see below) |
+| server-c | Self-hosted search index (YaCy) and a local model, on server-a's private network | yes (since Dec 3) |
 
 ## Managed from this repo (live Resource Sync)
 
@@ -28,6 +28,7 @@ Servers carry generic labels here; the private names, addresses and sizes are ke
 
 | Stack | Server | Why |
 |---|---|---|
+| search index and planner | server-c | `stacks/search-index`, run in Komodo under the compose project name the containers already carry (a private host name, so it stays out of this repo); adopted in place Dec 3, never pulls |
 | n8n-compose | server-a | on hold by the owner's decision; `stacks/n8n-compose` describes it, but it is not cut over |
 | serpvet-ops | server-a | Git-backed to the SerpVet repo, but its Environment holds per-run job inputs |
 | windmill | server-a | adopted in place in 0.2.0: its compose and settings stay in their folder on the host, which holds credentials |
@@ -45,11 +46,10 @@ See [`sync-pending/README.md`](../sync-pending/README.md).
 
 ## server-c
 
-The agent starts and answers on the private network, but Komodo Core still saw the server as not reachable after
-90 seconds, so the setup rolled it back and left server-c unchanged. The likely cause is the agent's passkey or its
-http/https address. SerpVet already reaches YaCy and the local model directly over the private network
-(`SERPVET_YACY_URL`, `SERPVET_PLANNER_URL`), and YaCy's admin password is a Komodo secret (`SERPVET_YACY_PASSWORD`).
-Once Komodo shows server-c as Ok, its stacks join this repo.
+Komodo reaches server-c's agent over the private network since Dec 3 (its first add failed on Dec 1 because the agent
+only allowed the plain IPv4 form of Core's address; it now allows both forms). Its one compose project (YaCy and the
+local planning model) is described by `stacks/search-index`. SerpVet calls both directly over the private network
+(`SERPVET_YACY_URL`, `SERPVET_PLANNER_URL`); YaCy's admin password is a Komodo secret (`SERPVET_YACY_PASSWORD`).
 
 ## Stopped containers kept for rollback
 

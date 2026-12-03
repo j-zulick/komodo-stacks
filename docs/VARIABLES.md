@@ -6,6 +6,7 @@ Stacks in [`sync/`](../sync) refer to these by name as `[[NAME]]`. Values live o
 
 | Name | Secret | Used by | What it holds |
 |---|---|---|---|
+| `SERVER_C_PRIVATE_IP` | no | search-index (server-c) | server-c's private-network address, the only non-loopback address its ports bind to (kept out of this public repo) |
 | `SERVER_A_SECRETS_DIR` | no | crawlee-stack | Host folder on server-a that holds the crawl token and Firecrawl key files (mode 400) |
 | `FIRECRAWL_PUBLIC_URL` | no | crawlee-stack | HTTPS address of the self-hosted Firecrawl API |
 | `N8N_DOMAIN_NAME` | no | n8n-compose | Domain n8n is served under |

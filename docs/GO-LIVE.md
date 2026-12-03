@@ -109,7 +109,20 @@ deploying. The agent must be able to read the folder at the same path (Komodo's 
 folder by default); until it can, the stack shows down while its containers keep running. Done when the stack lists
 the running containers and nothing restarted. Deploying it later re-runs `docker compose up -d` in the same folder.
 
-## Ports
+## Adopting server-c's search index and planner in place
+
+`stacks/search-index/compose.yaml` reproduces the running project on server-c (same images, command, ports, limits,
+health check and volume names). In Komodo, create a stack on server-c, Git-backed to this repo with run directory
+`stacks/search-index`, the project name the containers already carry, `auto_pull` off and
+`PRIVATE_BIND=[[SERVER_C_PRIVATE_IP]]` in its Environment. Save it without deploying. Done when the stack lists both
+containers running and their start times are unchanged.
+
+The first deploy from the repo recreates the two containers (a short outage of YaCy and the planner; the index and the
+model cache stay in their volumes). Do it as its own gated step at a time agreed with the SerpVet chats: deploy `yacy`
+alone and check it answers on its port, then `model` alone and check `/health`, then confirm SerpVet's research still
+works. The stack never pulls, so the deploy runs the images already on the host.
+
+
 
 No firewall or published-port change ships in 0.2.0. A port is closed only after a check shows nothing uses it,
 as its own gated step: record the current rule, apply the change, confirm every service that uses the host still

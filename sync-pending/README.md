@@ -30,3 +30,10 @@ restarts only the agent. Until then, nobody deploys them from Komodo. Each stack
 
 Moving either into the sync means first taking its credentials out of the host files into Komodo variables.
 That is a later release.
+
+**The search index and planner** (server-c) run from `stacks/search-index/compose.yaml` in this repo, but the Komodo
+stack stays outside the sync: Komodo must run it under the compose project name the containers already carry, which is
+a private host name and so can't be written here. The Komodo stack is Git-backed to this repo with that project name,
+`auto_pull` off and `PRIVATE_BIND` from the variable `SERVER_C_PRIVATE_IP`. It was created without a deploy, so Komodo
+lists the running containers under it and nothing restarted. Its first deploy from the repo is a gated step
+(`docs/GO-LIVE.md`).
