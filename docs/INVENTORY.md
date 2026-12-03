@@ -1,6 +1,6 @@
 # Inventory
 
-Every container stack on the three servers, read through Komodo's API (read only). Last checked 2026-12-01.
+Every container stack on the three servers, read through Komodo's API (read only). Last checked 2026-12-03.
 Servers carry generic labels here; the private names, addresses and sizes are kept out of this public repo.
 
 | Server | Role | In Komodo |
@@ -16,7 +16,7 @@ Servers carry generic labels here; the private names, addresses and sizes are ke
 | crawlee-stack | server-a | `stacks/crawlee-stack` | crawlee-server 2.3.1-browser (Chromium: 2 GB, 1 GB shm, init; rollback: 2.3.1 standard); secrets mounted read-only from files |
 | redis-stack | server-a | `stacks/redis-stack` | password from a secret variable; port bind set by a variable |
 | research-helpers | server-a | `stacks/research-helpers` | support scoring, page extraction, browser reader, Byparr; joins in 0.2.0, one service at a time |
-| serpvet | server-a | SerpVet repo (`deploy/komodo/serpvet.stack.yaml`) | every Environment value is a Komodo variable, including YaCy and the local planner; deploy only after a release's images are published |
+| serpvet | server-a | SerpVet repo (`deploy/komodo/serpvet.stack.yaml`) | every secret or host-specific Environment value is a Komodo variable; public site on (profile `public`); PageVet page guard required (profile `pagevet`, internal network, no published port); answer engines capped at $1/day; deploy only after a release's images are published |
 | serpvet-monitor | server-a | SerpVet repo (`deploy/komodo/serpvet-ops.stack.yaml`) | run-once search-engine check, started daily by Procedure `serpvet-engine-check` |
 | serpvet-drift | server-a | SerpVet repo (`deploy/komodo/serpvet-ops.stack.yaml`) | run-once results drift check, started weekly by Procedure `serpvet-drift-check` |
 | serpvet-site | server-a | SerpVet repo (`deploy/komodo/serpvet-ops.stack.yaml`) | run-once public-site check (JOB=site against the public site), started daily by Procedure `serpvet-site-check` |
