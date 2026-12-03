@@ -5,10 +5,11 @@ that adds a version section here tags and releases it.
 
 ## [Unreleased]
 
-### Added (draft, not deployed)
+### Added
 - serpvet: PageVet page guard switched on through the stack Environment: `COMPOSE_PROFILES=public,pagevet`,
-  `RESEARCH_PAGEVET_URL=http://pagevet:8790`, `RESEARCH_PAGEVET_REQUIRED=false` (fail-open). Takes effect only with
-  SerpVet's stack file carrying the `pagevet` service (PageVet 0.5.0 image, internal network, no published port).
+  `RESEARCH_PAGEVET_URL=http://pagevet:8790`, `RESEARCH_PAGEVET_REQUIRED=true` (a page the guard cannot check never
+  reaches a model). Takes effect only with SerpVet's stack file carrying the `pagevet` service (PageVet 0.5.0 image,
+  internal network, no published port).
 
 ### Added
 - Scheduled public-site check: stack serpvet-site runs SerpVet's run-once `JOB=site` against the public site (pages,

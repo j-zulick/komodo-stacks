@@ -36,7 +36,7 @@ RESEARCH_ENGINES=[[SERPVET_RESEARCH_ENGINES]]
 RESEARCH_APP_URL=[[SERPVET_APP_URL]]
 RESEARCH_OPEN_ONLY_CLIENTS=public-site
 COMPOSE_PROFILES=public,pagevet
-# PageVet page guard (needs SerpVet's stack file with the "pagevet" service); fail-open while the guard records are watched
+# PageVet page guard (needs SerpVet's stack file with the "pagevet" service); required: a page the guard cannot check never reaches a model (Joe, Dec 3)
 RESEARCH_PAGEVET_URL=http://pagevet:8790
-RESEARCH_PAGEVET_REQUIRED=false
+RESEARCH_PAGEVET_REQUIRED=true
 """
