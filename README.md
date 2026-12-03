@@ -14,7 +14,7 @@ flowchart LR
   vars[("Komodo Variables<br/>secrets, write-only")] -. "[[NAME]]" .-> core
   core -- "deploy" --> a["server-a<br/>crawl API · research gateway · helpers · Redis"]
   core -- "deploy" --> b["server-b<br/>Firecrawl · Redis"]
-  core -. "joins once its agent is reachable" .-> c["server-c<br/>search index · local model"]
+  core -- "deploy" --> c["server-c<br/>search index · local model"]
   a <-. "private network" .-> c
 ```
 
