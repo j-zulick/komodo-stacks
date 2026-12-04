@@ -5,6 +5,8 @@ that adds a version section here tags and releases it.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-04
+
 ### Added
 - server-c joins Komodo: its search index (YaCy) and local planning model are described by `stacks/search-index` and
   adopted in place without a restart (Komodo stack outside the sync, because its project name is a private host name).
