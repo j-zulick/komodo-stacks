@@ -5,6 +5,9 @@ that adds a version section here tags and releases it.
 
 ## [Unreleased]
 
+### Changed
+- crawlee-stack runs crawlee-server 2.3.2-browser (Firecrawl /v2: /v1 answers ENDPOINT_REMOVED since 2026-12-10; IPv6 address guard). Rollback: 2.3.1-browser.
+
 ## [0.4.0] - 2026-12-04
 
 ### Added
