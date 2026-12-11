@@ -5,7 +5,7 @@
 # request the standard image does. Sized for Chromium: 2 GB memory, 1 GB shared memory, an init process, 512 MB /tmp.
 services:
   crawlee-server:
-    image: ghcr.io/j-zulick/crawlee-server:2.3.1-browser   # rollback: 2.3.1 (standard image, 768 MB sizing) or 2.2.1
+    image: ghcr.io/j-zulick/crawlee-server:2.3.2-browser   # rollback: 2.3.1-browser (same sizing), 2.3.1 (standard image, 768 MB sizing) or 2.2.1
     restart: unless-stopped
     init: true
     ports:
