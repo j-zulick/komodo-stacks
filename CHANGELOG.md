@@ -6,6 +6,8 @@ that adds a version section here tags and releases it.
 ## [Unreleased]
 
 ### Changed
+- crawlee-stack runs crawlee-server 2.5.0-browser (was 2.4.0-browser); sizing unchanged. See the crawlee-server
+  v2.5.0 release notes. Rollback: 2.4.0-browser.
 - crawlee-stack runs crawlee-server 2.4.0-browser (was 2.3.2-browser); sizing unchanged. See the crawlee-server
   v2.4.0 release notes. Rollback: 2.3.2-browser.
 - crawlee-stack runs crawlee-server 2.3.2-browser (was 2.3.1-browser); sizing unchanged. 2.3.2 moves Firecrawl calls to
