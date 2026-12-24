@@ -6,6 +6,8 @@ that adds a version section here tags and releases it.
 ## [Unreleased]
 
 ### Changed
+- crawlee-stack runs crawlee-server 2.5.5-browser (was 2.5.4-browser); sizing unchanged. See the crawlee-server
+  v2.5.5 release notes. Rollback: 2.5.4-browser.
 - crawlee-stack runs crawlee-server 2.5.4-browser (was 2.5.3-browser); sizing unchanged. See the crawlee-server
   v2.5.4 release notes. Rollback: 2.5.3-browser.
 - crawlee-stack runs crawlee-server 2.5.3-browser (was 2.5.1-browser); sizing unchanged. See the crawlee-server
