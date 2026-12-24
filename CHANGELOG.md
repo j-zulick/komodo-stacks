@@ -6,6 +6,9 @@ that adds a version section here tags and releases it.
 ## [Unreleased]
 
 ### Changed
+- crawlee-stack runs crawlee-server 2.5.7-browser (was 2.5.6-browser); sizing unchanged. See the crawlee-server
+  v2.5.7 release notes. Its health check now prints the /healthz answer (version, settings, crawl counts, memory in MB),
+  so Komodo's container view shows it. Rollback: 2.5.6-browser.
 - crawlee-stack runs crawlee-server 2.5.6-browser (was 2.5.5-browser); sizing unchanged. See the crawlee-server
   v2.5.6 release notes. Rollback: 2.5.5-browser.
 - crawlee-stack runs crawlee-server 2.5.5-browser (was 2.5.4-browser); sizing unchanged. See the crawlee-server
