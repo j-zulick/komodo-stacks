@@ -15,7 +15,7 @@ Servers carry generic labels here; the private names, addresses and sizes are ke
 |---|---|---|---|
 | crawlee-stack | server-a | `stacks/crawlee-stack` | crawlee-server 2.5.7-browser (Chromium: 2 GB, 1 GB shm, init; rollback: 2.5.6-browser); secrets mounted read-only from files |
 | redis-stack | server-a | `stacks/redis-stack` | password from a secret variable; port bind set by a variable |
-| research-helpers | server-a | `stacks/research-helpers` | support scoring and browser reader (SerpVet 1.1.3 images; rollback: the local `komodo-20261201` images), page extraction, Byparr |
+| research-helpers | server-a | `stacks/research-helpers` | support scoring and browser reader (SerpVet 1.1.3 images; rollback: see the changelog), page extraction, Byparr |
 | serpvet | server-a | SerpVet repo (`deploy/komodo/serpvet.stack.yaml`) | every secret or host-specific Environment value is a Komodo variable; public site on (profile `public`); PageVet page guard required (profile `pagevet`, internal network, no published port); answer engines capped at $1/day; deploy only after a release's images are published |
 | serpvet-monitor | server-a | SerpVet repo (`deploy/komodo/serpvet-ops.stack.yaml`) | run-once search-engine check, started daily by Procedure `serpvet-engine-check` |
 | serpvet-drift | server-a | SerpVet repo (`deploy/komodo/serpvet-ops.stack.yaml`) | run-once results drift check, started weekly by Procedure `serpvet-drift-check` |
