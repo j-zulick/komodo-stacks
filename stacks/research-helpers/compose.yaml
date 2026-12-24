@@ -99,7 +99,8 @@ services:
   # Byparr (challenge-solving browser proxy). Nothing running calls it today; kept so it is managed, not orphaned.
   byparr:
     <<: *hardening
-    image: local/byparr:komodo-20261201
+    # Byparr's own published image, pinned by digest: the image server-a already runs (built 2026-11-05).
+    image: ghcr.io/thephaseless/byparr@sha256:c66fa161187b8fa527bfad7eefa2647ea1c553f77df68cbffd6fe83366d1787b
     container_name: byparr
     user: "1000"
     environment:
