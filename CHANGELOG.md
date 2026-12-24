@@ -6,6 +6,11 @@ that adds a version section here tags and releases it.
 ## [Unreleased]
 
 ### Changed
+- research-helpers runs the published SerpVet 1.1.3 images for nli-scorer (transformers 5.25.0, was 5.22.2) and
+  camoufox-reader (aiohttp 3.14.5, was 3.11.18; Camoufox 0.5.9, was 0.4.11; Playwright 1.62.0, was 1.52.0), instead of
+  local builds from November. Ports, limits and settings are unchanged; camoufox-reader gains a health check.
+  Rollback: revert this change and deploy the two services; the local images
+  `local/nli-scorer:komodo-20261201` and `local/camoufox-reader:komodo-20261201` stay on the server.
 - crawlee-stack runs crawlee-server 2.5.7-browser (was 2.5.6-browser); sizing unchanged. See the crawlee-server
   v2.5.7 release notes. Its health check now prints the /healthz answer (version, settings, crawl counts, memory in MB),
   so Komodo's container view shows it. Rollback: 2.5.6-browser.
