@@ -60,6 +60,7 @@ jobs:
     env:
       EXTRACTOR_DIR: /tmp/extractor
       BASE: local/research-extractor:komodo-20261201
+      UPDATED: local/research-extractor:only-updated
       OLD: undici|tar|brace-expansion|domutils
     steps:
       - uses: actions/checkout@v7
@@ -86,6 +87,19 @@ jobs:
         run: |
           docker image prune -a -f > /dev/null
           docker image inspect -f '{{.RepoTags}}' "$BASE"
+      - name: Debian's updates are in, and no package was lost
+        run: |
+          docker build -q --target updated -t "$UPDATED" -f stacks/research-helpers/research-extractor.Dockerfile stacks/research-helpers
+          [ "$(docker image inspect -f '{{json .Config}}' "$BASE")" = "$(docker image inspect -f '{{json .Config}}' "$UPDATED")" ]
+          pk() { docker run --rm --network none --entrypoint dpkg-query "$1" -W -f '${Package} ${Version}\n' | sort; }
+          pk "$BASE" > p0.txt; pk "$UPDATED" > p1.txt; pk "$IMG" > p2.txt; cmp p1.txt p2.txt
+          echo "updated:"; join p0.txt p1.txt | awk '$2 != $3'
+          echo "lost:"; comm -23 <(cut -d' ' -f1 p0.txt | sort -u) <(cut -d' ' -f1 p1.txt | sort -u) | tee lost.txt; [ ! -s lost.txt ]
+          old=$(awk '$1 == "chromium" {print $2}' p0.txt); new=$(awk '$1 == "chromium" {print $2}' p2.txt); echo "Chromium: $old, then $new"
+          dpkg --compare-versions "$old" lt 156.0.8078.159   # else the stand-in proves nothing
+          dpkg --compare-versions "$new" ge 156.0.8078.159
+          # asked again from outside the build: nothing is waiting
+          left=$(docker run --rm --user 0 --entrypoint sh "$IMG" -c 'apt-get update -qq && apt-get -s dist-upgrade' | grep '^Inst ' || true); echo "still waiting: ${left:-none}"; [ -z "$left" ]
       - name: The old Node packages are in the base and gone from the image
         run: |
           # every package.json by its own name, wherever it is, except under /opt/worker
@@ -93,11 +107,11 @@ jobs:
           before=$(list "$BASE"); echo "before:"; echo "$before"
           for p in ${OLD//|/ }; do echo "$before" | grep -q "/$p/package.json" || { echo "stand-in has no $p"; exit 1; }; done
           after=$(list "$IMG"); echo "after: ${after:-none}"; [ -z "$after" ]
-      - name: Nothing else changed
+      - name: Removing them changed nothing else
         run: |
           # same hostname both times: Docker writes it into /etc/hostname
           sums() { docker run --rm --hostname check --network none --user 0 --entrypoint sh "$1" -c 'cd / && find bin etc lib opt sbin srv usr var app home root -xdev -type f -exec sha256sum {} + ; find bin etc lib opt sbin srv usr var app home root -xdev -type l -printf "link %p %l\n"' | sort -k2 ; }
-          sums "$BASE" > base.txt; sums "$IMG" > new.txt
+          sums "$UPDATED" > base.txt; sums "$IMG" > new.txt
           wc -l base.txt new.txt
           echo "added or changed:"; comm -13 <(sort base.txt) <(sort new.txt) | tee added.txt; [ ! -s added.txt ]
           comm -23 <(sort base.txt) <(sort new.txt) | grep -vE '/node_modules/|^link srv/linked/node_modules | (opt/yarn-v|root/\.npm/|root/\.cache/|home/node/\.npm/|home/node/\.cache/)|^link (opt/yarn-v[^ ]*|usr/local/bin/(npm|npx|corepack|yarn|yarnpkg|pnpm|pnpx)) ' > gone.txt || true
@@ -113,3 +127,15 @@ jobs:
           docker run --rm -i --network none --read-only --tmpfs /tmp:rw,nosuid,size=192m,mode=1777 --shm-size 64m --init \
             --memory 768m --cpus 1 --pids-limit 192 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 \
             -e PYTHONDONTWRITEBYTECODE=1 -e OMP_THREAD_LIMIT=1 --entrypoint /opt/worker/bin/python "$IMG" - < tests/research-extractor/check_tools.py
+
+  published-images:
+    name: SerpVet images, waiting Debian updates (report only)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: List what Debian would update in the two published images the stack names
+        run: |
+          for img in $(grep -oE 'ghcr.io/j-zulick/serpvet-[a-z-]+:[0-9.]+' stacks/research-helpers/compose.yaml | sort -u); do
+            echo "== $img"
+            docker run --rm --user 0 --entrypoint sh "$img" -c 'apt-get update -qq && apt-get -s dist-upgrade' | grep '^Inst ' | cut -c1-160 || echo "nothing waiting"
+          done

@@ -1,8 +1,22 @@
-# research-extractor without the Node packages it never uses. The worker is Python; the old Node gateway it was built on
-# left npm, corepack, yarn and its own node_modules behind, with outdated undici, tar, brace-expansion and domutils.
-# Everything else, Node itself included, stays exactly as in the base image, which exists only on server-a.
+# research-extractor with Debian's security updates and without the Node packages it never uses. The base image exists only
+# on server-a. Building this needs Debian's package servers.
 ARG BASE=local/research-extractor:komodo-20261201
-FROM ${BASE}
+
+# 1. Debian's updates for what is already installed. The worker opens outside pages in Chromium and outside PDFs in poppler.
+FROM ${BASE} AS updated
+USER 0:0
+RUN set -eu; export DEBIAN_FRONTEND=noninteractive; \
+    apt-get update -o APT::Update::Error-Mode=any; \
+    apt-get upgrade -y --with-new-pkgs --no-install-recommends -o Dpkg::Options::=--force-confold; \
+    left=$(apt-get -s dist-upgrade | grep '^Inst ' || true); [ -z "$left" ] || { echo "not updated: $left"; exit 1; }; \
+    has=$(dpkg-query -W -f '${Version}' chromium); \
+    dpkg --compare-versions "$has" ge 156.0.8078.159 || { echo "Chromium is still $has"; exit 1; }; \
+    apt-get clean; rm -rf /var/lib/apt/lists/*
+USER 1000:1000
+
+# 2. The worker is Python; the old Node gateway it was built on left npm, corepack, yarn and its own node_modules behind,
+# with outdated undici, tar, brace-expansion and domutils. Node itself stays.
+FROM updated
 USER 0:0
 # /opt/worker (the worker's Python and what it carries) is left alone.
 RUN set -eu; \

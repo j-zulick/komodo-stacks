@@ -54,7 +54,7 @@ services:
     build:
       context: .
       dockerfile: research-extractor.Dockerfile
-    image: local/research-extractor:no-node-packages-20261225
+    image: local/research-extractor:updated-20261225
     pull_policy: never
     container_name: research-extractor
     user: "1000:1000"

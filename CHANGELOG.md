@@ -18,7 +18,9 @@ that adds a version section here tags and releases it.
   then deploy those two services. A plain revert is not enough: the `komodo-20261201` tags are gone. Keep the stopped
   `nli-scorer-pre-komodo` and `camoufox-reader-pre-komodo` containers, which hold those images. If the images are gone
   too, use the published SerpVet 1.1.2 images.
-- research-helpers: research-extractor drops the package folders its old base image left behind (npm, corepack, yarn and
+- research-helpers: research-extractor gets Debian's security updates, Chromium 156.0.8078.159 or newer among them (it ran
+  156.0.8078.73, and it opens outside pages). The build stops if an update is left over.
+  It also drops the package folders its old base image left behind (npm, corepack, yarn and
   the old gateway's `node_modules`). They held outdated undici, tar, brace-expansion and domutils. The worker is Python
   and does not use them; Node itself and everything else in the image stay. The server builds the image on the first
   deploy. A new service, `research-extractor-old-image`, only sleeps, so the server's daily cleanup keeps the old image.
