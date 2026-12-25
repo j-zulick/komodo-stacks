@@ -5,9 +5,10 @@
 # request the standard image does. Sized for Chromium: 2 GB memory, 1 GB shared memory, an init process, 512 MB /tmp.
 services:
   crawlee-server:
-    image: ghcr.io/j-zulick/crawlee-server:2.6.0-browser   # rollback: 2.5.9-browser (previous pin)
+    image: ghcr.io/j-zulick/crawlee-server:2.7.0-browser   # rollback: 2.6.0-browser (previous pin)
     restart: unless-stopped
     init: true
+    stop_grace_period: 15s   # a stopped server first answers its running crawl with the pages it has, which takes up to 5 seconds
     healthcheck:   # as in the image, but it prints the answer, so Docker's health log shows version and memory; nothing private in it
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8794/healthz').then(async r=>{console.log(await r.text());process.exit(r.ok?0:1)}).catch(()=>process.exit(1))"]
       interval: 30s
