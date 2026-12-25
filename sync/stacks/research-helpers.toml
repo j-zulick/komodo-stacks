@@ -1,5 +1,5 @@
 # Komodo Resource Sync: stack "research-helpers". Conventions: sync/README.md.
-# Two services use local images, so no pull on deploy. Deploy only the service that changed.
+# research-extractor is a local image, so no pull on deploy. Deploy only the service that changed.
 
 [[stack]]
 name = "research-helpers"
