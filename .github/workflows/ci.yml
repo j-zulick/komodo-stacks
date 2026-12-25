@@ -70,8 +70,9 @@ jobs:
         working-directory: stacks/research-helpers
         run: |
           mkdir -p "$EXTRACTOR_DIR/broker" "$EXTRACTOR_DIR/worker-socket"
-          docker compose up --no-deps research-extractor-old-image 2>&1 | tee deploy.log
-          [ "$(docker inspect -f '{{.State.Status}} {{.State.ExitCode}}' research-extractor-old-image)" = "exited 0" ]
+          docker compose up -d --no-deps research-extractor-old-image 2>&1 | tee deploy.log
+          code=$(docker wait research-extractor-old-image); state=$(docker inspect -f '{{.State.Status}}' research-extractor-old-image)
+          echo "old image's container: $state, exit code $code"; [ "$state $code" = "exited 0" ]
           docker compose up --no-start --no-deps research-extractor 2>&1 | tee -a deploy.log
           if grep -iE 'pulling|pull access' deploy.log; then echo "it tried to pull"; exit 1; fi
           img=$(docker compose config --images research-extractor); echo "IMG=$img" >> "$GITHUB_ENV"
