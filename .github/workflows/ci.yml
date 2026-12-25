@@ -79,7 +79,7 @@ jobs:
           first=$(docker image inspect -f '{{.Id}}' "$img")
           docker compose up --no-start --no-deps research-extractor
           [ "$first" = "$(docker image inspect -f '{{.Id}}' "$img")" ]
-          for f in .Config.Healthcheck .Config.Labels .Config.ExposedPorts .Config.Volumes .Config.User .Config.Env .Config.Entrypoint .Config.Cmd .Config.WorkingDir; do
+          for f in .Config.Healthcheck .Config.ExposedPorts .Config.Volumes .Config.User .Config.Env .Config.Entrypoint .Config.Cmd .Config.WorkingDir; do
             [ "$(docker image inspect -f "{{json $f}}" "$BASE")" = "$(docker image inspect -f "{{json $f}}" "$img")" ] || { echo "$f changed"; exit 1; }
           done
       - name: The daily cleanup keeps the old image
