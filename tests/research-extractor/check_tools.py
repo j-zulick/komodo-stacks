@@ -1,4 +1,4 @@
-"""Runs inside the image: PDF text, a scanned page and an image are still read. Pages in a browser are checked live."""
+"""Runs inside the image: PDF text, a scanned page and an image are still read. check_page.py opens a page."""
 import pathlib, subprocess, sys, tempfile
 sys.path.append("/usr/lib/python3/dist-packages")
 from PIL import Image, ImageDraw, ImageFont

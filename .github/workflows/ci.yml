@@ -99,11 +99,19 @@ jobs:
           dpkg --compare-versions "$old" lt 156.0.8078.159   # else the stand-in proves nothing
           dpkg --compare-versions "$new" ge 156.0.8078.159
           # asked again from outside the build: nothing is waiting
-          left=$(docker run --rm --user 0 --entrypoint sh "$IMG" -c 'apt-get update -qq && apt-get -s dist-upgrade' | grep '^Inst ' || true); echo "still waiting: ${left:-none}"; [ -z "$left" ]
+          docker run --rm --user 0 --entrypoint sh "$IMG" -c 'apt-get update -qq -o APT::Update::Error-Mode=any && LC_ALL=C apt-get -s dist-upgrade' > left.txt
+          grep '^0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded' left.txt
+          # the build's date and the image tag change together
+          [ "${IMG##*-}" = "$(sed -n 's/^ARG UPDATES=//p' stacks/research-helpers/research-extractor.Dockerfile)" ]
+      - name: A held package stops the build
+        run: |
+          printf 'FROM %s\nUSER 0:0\nRUN apt-mark hold poppler-utils\nUSER 1000:1000\n' "$BASE" | docker build -q -t local/held -
+          if docker build --target updated --build-arg BASE=local/held -f stacks/research-helpers/research-extractor.Dockerfile stacks/research-helpers > held.log 2>&1; then echo "it built"; exit 1; fi
+          grep -m1 'held back: poppler-utils' held.log
       - name: The old Node packages are in the base and gone from the image
         run: |
           # every package.json by its own name, wherever it is, except under /opt/worker
-          list() { docker run --rm --network none --user 0 --entrypoint sh "$1" -c 'find / -xdev \( -path /opt/worker -o -path /proc -o -path /sys \) -prune -o -name package.json -print' > all.txt; grep -E "/($OLD)/package.json$" all.txt || true; }
+          list() { docker run --rm --network none --user 0 --entrypoint sh "$1" -c 'find / -xdev \( -path /opt/worker -o -path /proc -o -path /sys \) -prune -o -name package.json -print' > all.txt || return 1; grep -E "/($OLD)/package.json$" all.txt || true; }
           before=$(list "$BASE"); echo "before:"; echo "$before"
           for p in ${OLD//|/ }; do echo "$before" | grep -q "/$p/package.json" || { echo "stand-in has no $p"; exit 1; }; done
           after=$(list "$IMG"); echo "after: ${after:-none}"; [ -z "$after" ]

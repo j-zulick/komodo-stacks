@@ -4,11 +4,15 @@ ARG BASE=local/research-extractor:komodo-20261201
 
 # 1. Debian's updates for what is already installed. The worker opens outside pages in Chromium and outside PDFs in poppler.
 FROM ${BASE} AS updated
+# Change this date together with the image tag: a new date makes the build ask Debian again instead of reusing a cached step.
+ARG UPDATES=20261225
 USER 0:0
-RUN set -eu; export DEBIAN_FRONTEND=noninteractive; \
+RUN set -eu; export DEBIAN_FRONTEND=noninteractive; echo "Debian updates, $UPDATES"; \
     apt-get update -o APT::Update::Error-Mode=any; \
     apt-get upgrade -y --with-new-pkgs --no-install-recommends -o Dpkg::Options::=--force-confold; \
-    left=$(apt-get -s dist-upgrade | grep '^Inst ' || true); [ -z "$left" ] || { echo "not updated: $left"; exit 1; }; \
+    held=$(apt-mark showhold); [ -z "$held" ] || { echo "held back: $held"; exit 1; }; \
+    left=$(LC_ALL=C apt-get -s dist-upgrade); \
+    echo "$left" | grep -q '^0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded' || { echo "not updated: $left"; exit 1; }; \
     has=$(dpkg-query -W -f '${Version}' chromium); \
     dpkg --compare-versions "$has" ge 156.0.8078.159 || { echo "Chromium is still $has"; exit 1; }; \
     apt-get clean; rm -rf /var/lib/apt/lists/*
