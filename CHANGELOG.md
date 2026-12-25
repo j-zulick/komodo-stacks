@@ -6,6 +6,8 @@ that adds a version section here tags and releases it.
 ## [Unreleased]
 
 ### Changed
+- crawlee-stack runs crawlee-server 2.6.0-browser (was 2.5.9-browser); sizing unchanged. See the crawlee-server
+  v2.6.0 release notes. Rollback: 2.5.9-browser.
 - research-helpers: byparr's image line names the published image it already runs, by digest. The old tag
   `local/byparr:komodo-20261201` no longer exists on the server, so recreating byparr would have failed.
 
