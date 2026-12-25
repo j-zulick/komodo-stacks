@@ -13,7 +13,6 @@ run_directory = "stacks/research-helpers"
 file_paths = ["compose.yaml"]
 reclone = true
 auto_pull = false
-ignore_services = ["research-extractor-old-image"]   # runs once and stays stopped, only to keep an image
 environment = """
 EXTRACTOR_DIR=[[SERPVET_EXTRACTOR_DIR]]
 """

@@ -21,10 +21,10 @@ that adds a version section here tags and releases it.
 - research-helpers: research-extractor drops the package folders its old base image left behind (npm, corepack, yarn and
   the old gateway's `node_modules`). They held outdated undici, tar, brace-expansion and domutils. The worker is Python
   and does not use them; Node itself and everything else in the image stay. The server builds the image on the first
-  deploy. A new service, `research-extractor-old-image`, runs `true` once and stays stopped, so the server's daily
-  cleanup keeps the old image. Deploy it first.
+  deploy. A new service, `research-extractor-old-image`, only sleeps, so the server's daily cleanup keeps the old image.
+  Deploy it first.
   Rollback: set research-extractor's image line to `local/research-extractor:komodo-20261201`, remove its `build:` block
-  and deploy that service. Keep the stopped `research-extractor-old-image` container.
+  and deploy that service. Keep the `research-extractor-old-image` container.
 
 ## [0.4.2] - 2026-12-25
 

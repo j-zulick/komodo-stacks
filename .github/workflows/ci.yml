@@ -71,8 +71,8 @@ jobs:
         run: |
           mkdir -p "$EXTRACTOR_DIR/broker" "$EXTRACTOR_DIR/worker-socket"
           docker compose up -d --no-deps research-extractor-old-image 2>&1 | tee deploy.log
-          code=$(docker wait research-extractor-old-image); state=$(docker inspect -f '{{.State.Status}}' research-extractor-old-image)
-          echo "old image's container: $state, exit code $code"; [ "$state $code" = "exited 0" ]
+          sleep 5; state=$(docker inspect -f '{{.State.Status}} {{.RestartCount}} {{.HostConfig.NetworkMode}}' research-extractor-old-image)
+          echo "old image's container (state, restarts, network): $state"; [ "$state" = "running 0 none" ]
           docker compose up --no-start --no-deps research-extractor 2>&1 | tee -a deploy.log
           if grep -iE 'pulling|pull access' deploy.log; then echo "it tried to pull"; exit 1; fi
           img=$(docker compose config --images research-extractor); echo "IMG=$img" >> "$GITHUB_ENV"

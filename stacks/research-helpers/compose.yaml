@@ -81,16 +81,16 @@ services:
     cpus: 1.0
     pids_limit: 192
 
-  # Holds the image research-extractor is built from and goes back to. The server removes unused images every day, and a
-  # stopped container is enough to keep one. It runs `true` once and exits. If the image is missing, deploying this fails.
+  # Holds the image research-extractor is built from and goes back to: the server removes unused images every day. It only
+  # sleeps, with no network. It keeps running so that Komodo doesn't count it as down. If the image is missing, this fails.
   research-extractor-old-image:
     <<: *hardening
     image: local/research-extractor:komodo-20261201
     pull_policy: never
     container_name: research-extractor-old-image
-    restart: "no"
     user: "1000:1000"
-    entrypoint: ["/bin/true"]
+    entrypoint: ["/bin/sleep", "infinity"]
+    init: true
     network_mode: none
     read_only: true
     mem_limit: 32m
