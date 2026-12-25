@@ -66,21 +66,29 @@ jobs:
       # The real base image exists only on the server, so build one with the same tools and the same old packages.
       - name: Build the stand-in base
         run: docker build -q -t "$BASE" -f tests/research-extractor/stand-in.Dockerfile tests/research-extractor
-      - name: Deploying builds the image once, and only once
+      - name: Deploying never pulls, keeps the old image, and builds the new one once
         working-directory: stacks/research-helpers
         run: |
           mkdir -p "$EXTRACTOR_DIR/broker" "$EXTRACTOR_DIR/worker-socket"
-          docker compose up --no-start --no-deps research-extractor
+          docker compose up --no-deps research-extractor-old-image 2>&1 | tee deploy.log
+          [ "$(docker inspect -f '{{.State.Status}} {{.State.ExitCode}}' research-extractor-old-image)" = "exited 0" ]
+          docker compose up --no-start --no-deps research-extractor 2>&1 | tee -a deploy.log
+          if grep -iE 'pulling|pull access' deploy.log; then echo "it tried to pull"; exit 1; fi
           img=$(docker compose config --images research-extractor); echo "IMG=$img" >> "$GITHUB_ENV"
           first=$(docker image inspect -f '{{.Id}}' "$img")
           docker compose up --no-start --no-deps research-extractor
           [ "$first" = "$(docker image inspect -f '{{.Id}}' "$img")" ]
-          for f in .Config.User .Config.Env .Config.Entrypoint .Config.Cmd .Config.WorkingDir; do
+          for f in .Config.Healthcheck .Config.Labels .Config.ExposedPorts .Config.Volumes .Config.User .Config.Env .Config.Entrypoint .Config.Cmd .Config.WorkingDir; do
             [ "$(docker image inspect -f "{{json $f}}" "$BASE")" = "$(docker image inspect -f "{{json $f}}" "$img")" ] || { echo "$f changed"; exit 1; }
           done
+      - name: The daily cleanup keeps the old image
+        run: |
+          docker image prune -a -f > /dev/null
+          docker image inspect -f '{{.RepoTags}}' "$BASE"
       - name: The old Node packages are in the base and gone from the image
         run: |
-          list() { docker run --rm --network none --user 0 --entrypoint sh "$1" -c 'find / -xdev -path /opt/worker -prune -o -path "*/node_modules/*" -name package.json -print' | grep -E "/($OLD)/package.json$" || true; }
+          # every package.json by its own name, wherever it is, except under /opt/worker
+          list() { docker run --rm --network none --user 0 --entrypoint sh "$1" -c 'find / -xdev \( -path /opt/worker -o -path /proc -o -path /sys \) -prune -o -name package.json -print' > all.txt; grep -E "/($OLD)/package.json$" all.txt || true; }
           before=$(list "$BASE"); echo "before:"; echo "$before"
           for p in ${OLD//|/ }; do echo "$before" | grep -q "/$p/package.json" || { echo "stand-in has no $p"; exit 1; }; done
           after=$(list "$IMG"); echo "after: ${after:-none}"; [ -z "$after" ]
@@ -91,9 +99,14 @@ jobs:
           sums "$BASE" > base.txt; sums "$IMG" > new.txt
           wc -l base.txt new.txt
           echo "added or changed:"; comm -13 <(sort base.txt) <(sort new.txt) | tee added.txt; [ ! -s added.txt ]
-          comm -23 <(sort base.txt) <(sort new.txt) | grep -vE '/node_modules/|^link usr/local/bin/(npm|npx|corepack|yarn|yarnpkg|pnpm|pnpx) ' > gone.txt || true
+          comm -23 <(sort base.txt) <(sort new.txt) | grep -vE '/node_modules/|^link srv/linked/node_modules | (opt/yarn-v|root/\.npm/|root/\.cache/|home/node/\.npm/|home/node/\.cache/)|^link (opt/yarn-v[^ ]*|usr/local/bin/(npm|npx|corepack|yarn|yarnpkg|pnpm|pnpx)) ' > gone.txt || true
           echo "removed outside node_modules:"; cat gone.txt; [ ! -s gone.txt ]
           grep -q 'opt/worker/lib/keep/node_modules/file' new.txt
+          grep -q 'usr/local/bin/node$' new.txt
+          for gone in opt/yarn-v srv/linked/node_modules home/node/.cache; do
+            grep -q "$gone" base.txt || { echo "stand-in has no $gone"; exit 1; }
+            if grep "$gone" new.txt; then echo "still there"; exit 1; fi
+          done
       - name: PDFs, scans and images are still read, under the stack's limits
         run: |
           docker run --rm -i --network none --read-only --tmpfs /tmp:rw,nosuid,size=192m,mode=1777 --shm-size 64m --init \

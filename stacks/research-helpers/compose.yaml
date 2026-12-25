@@ -50,11 +50,12 @@ services:
   # Page-text extraction worker; talks to the gateway only through the shared socket folder, no network.
   research-extractor:
     <<: *hardening
-    # Built once on the server from local/research-extractor:komodo-20261201 when this tag is missing. Keep that base tag.
+    # Built on the server from the old image when this tag is missing; never pulled. Deploy research-extractor-old-image first.
     build:
       context: .
       dockerfile: research-extractor.Dockerfile
     image: local/research-extractor:no-node-packages-20261225
+    pull_policy: never
     container_name: research-extractor
     user: "1000:1000"
     entrypoint: ["/opt/worker/bin/python"]
@@ -79,6 +80,21 @@ services:
     mem_limit: 768m
     cpus: 1.0
     pids_limit: 192
+
+  # Holds the image research-extractor is built from and goes back to. The server removes unused images every day, and a
+  # stopped container is enough to keep one. It runs `true` once and exits. If the image is missing, deploying this fails.
+  research-extractor-old-image:
+    <<: *hardening
+    image: local/research-extractor:komodo-20261201
+    pull_policy: never
+    container_name: research-extractor-old-image
+    restart: "no"
+    user: "1000:1000"
+    entrypoint: ["/bin/true"]
+    network_mode: none
+    read_only: true
+    mem_limit: 32m
+    pids_limit: 16
 
   # Browser-based page reader (Camoufox) on the egress-restricted network.
   camoufox-reader:

@@ -5,6 +5,10 @@ that adds a version section here tags and releases it.
 
 ## [Unreleased]
 
+### Security
+- n8n-compose: the Dockerfile names n8n 1.123.112 by digest (was 1.123.10). The server has run it since
+  December 24, 2026; this only makes the file match, so a later deploy cannot bring back the older version.
+
 ### Changed
 - research-helpers runs the published SerpVet 1.1.3 images for nli-scorer (transformers 5.25.0, was 5.22.2) and
   camoufox-reader (aiohttp 3.14.5, was 3.11.18; Camoufox 0.5.9, was 0.4.11; Playwright 1.62.0, was 1.52.0), instead of
@@ -14,11 +18,23 @@ that adds a version section here tags and releases it.
   then deploy those two services. A plain revert is not enough: the `komodo-20261201` tags are gone. Keep the stopped
   `nli-scorer-pre-komodo` and `camoufox-reader-pre-komodo` containers, which hold those images. If the images are gone
   too, use the published SerpVet 1.1.2 images.
-- research-helpers: research-extractor drops the Node packages its old base image left behind (npm, corepack and the old
-  gateway's `node_modules`). They held outdated undici, tar, brace-expansion and domutils. The worker is Python and does
-  not use them; nothing else in the image changes. The server builds the image on the first deploy.
-  Rollback: set the image line to `local/research-extractor:komodo-20261201`, remove its `build:` block and deploy that
-  service. Keep that tag on the server.
+- research-helpers: research-extractor drops the package folders its old base image left behind (npm, corepack, yarn and
+  the old gateway's `node_modules`). They held outdated undici, tar, brace-expansion and domutils. The worker is Python
+  and does not use them; Node itself and everything else in the image stay. The server builds the image on the first
+  deploy. A new service, `research-extractor-old-image`, runs `true` once and stays stopped, so the server's daily
+  cleanup keeps the old image. Deploy it first.
+  Rollback: set research-extractor's image line to `local/research-extractor:komodo-20261201`, remove its `build:` block
+  and deploy that service. Keep the stopped `research-extractor-old-image` container.
+
+## [0.4.2] - 2026-12-25
+
+### Changed
+- crawlee-stack runs crawlee-server 2.7.2-browser (was 2.7.0-browser); sizing unchanged. See the crawlee-server
+  v2.7.1 and v2.7.2 release notes. Rollback: 2.7.0-browser.
+- crawlee-stack runs crawlee-server 2.7.0-browser (was 2.6.0-browser); sizing unchanged. It gets 15 seconds to stop, so
+  a running crawl is answered first. See the crawlee-server v2.7.0 release notes. Rollback: 2.6.0-browser.
+- crawlee-stack runs crawlee-server 2.6.0-browser (was 2.5.9-browser); sizing unchanged. See the crawlee-server
+  v2.6.0 release notes. Rollback: 2.5.9-browser.
 - research-helpers: byparr's image line names the published image it already runs, by digest. The old tag
   `local/byparr:komodo-20261201` no longer exists on the server, so recreating byparr would have failed.
 
