@@ -5,6 +5,10 @@ that adds a version section here tags and releases it.
 
 ## [Unreleased]
 
+### Security
+- n8n-compose: the Dockerfile names n8n 1.123.112 by digest (was 1.123.10). The server has run it since
+  December 24, 2026; this only makes the file match, so a later deploy cannot bring back the older version.
+
 ### Changed
 - research-helpers runs the published SerpVet 1.1.3 images for nli-scorer (transformers 5.25.0, was 5.22.2) and
   camoufox-reader (aiohttp 3.14.5, was 3.11.18; Camoufox 0.5.9, was 0.4.11; Playwright 1.62.0, was 1.52.0), instead of
@@ -16,6 +20,16 @@ that adds a version section here tags and releases it.
   too, use the published SerpVet 1.1.2 images.
 - research-helpers: byparr's image line names the published image it already runs, by digest. The old tag
   `local/byparr:komodo-20261201` no longer exists on the server, so recreating byparr would have failed.
+
+## [0.4.2] - 2026-12-25
+
+### Changed
+- crawlee-stack runs crawlee-server 2.7.2-browser (was 2.7.0-browser); sizing unchanged. See the crawlee-server
+  v2.7.1 and v2.7.2 release notes. Rollback: 2.7.0-browser.
+- crawlee-stack runs crawlee-server 2.7.0-browser (was 2.6.0-browser); sizing unchanged. It gets 15 seconds to stop, so
+  a running crawl is answered first. See the crawlee-server v2.7.0 release notes. Rollback: 2.6.0-browser.
+- crawlee-stack runs crawlee-server 2.6.0-browser (was 2.5.9-browser); sizing unchanged. See the crawlee-server
+  v2.6.0 release notes. Rollback: 2.5.9-browser.
 
 ## [0.4.1] - 2026-12-24
 
