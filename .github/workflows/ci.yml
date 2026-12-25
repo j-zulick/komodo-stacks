@@ -86,7 +86,8 @@ jobs:
           after=$(list "$IMG"); echo "after: ${after:-none}"; [ -z "$after" ]
       - name: Nothing else changed
         run: |
-          sums() { docker run --rm --network none --user 0 --entrypoint sh "$1" -c 'cd / && find bin etc lib opt sbin srv usr var app home root -xdev -type f -exec sha256sum {} + ; find bin etc lib opt sbin srv usr var app home root -xdev -type l -printf "link %p %l\n"' | sort -k2 ; }
+          # same hostname both times: Docker writes it into /etc/hostname
+          sums() { docker run --rm --hostname check --network none --user 0 --entrypoint sh "$1" -c 'cd / && find bin etc lib opt sbin srv usr var app home root -xdev -type f -exec sha256sum {} + ; find bin etc lib opt sbin srv usr var app home root -xdev -type l -printf "link %p %l\n"' | sort -k2 ; }
           sums "$BASE" > base.txt; sums "$IMG" > new.txt
           wc -l base.txt new.txt
           echo "added or changed:"; comm -13 <(sort base.txt) <(sort new.txt) | tee added.txt; [ ! -s added.txt ]
