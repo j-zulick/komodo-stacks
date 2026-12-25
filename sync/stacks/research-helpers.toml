@@ -1,5 +1,5 @@
 # Komodo Resource Sync: stack "research-helpers". Conventions: sync/README.md.
-# Local images, so no pull on deploy. Deploy one service at a time during the cutover (docs/GO-LIVE.md).
+# Mostly local images, so no pull on deploy. Deploy one service at a time during the cutover (docs/GO-LIVE.md).
 
 [[stack]]
 name = "research-helpers"

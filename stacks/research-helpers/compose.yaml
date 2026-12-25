@@ -1,6 +1,7 @@
 # Komodo stack "research-helpers" on server-a: the helper services the SerpVet gateway calls on the host.
 # Each service keeps its earlier container name, host ports and limits, so callers need no change.
-# Images are local builds; the stack never pulls them (auto_pull off in sync/stacks/research-helpers.toml).
+# byparr names its published image by digest; the others are local builds, so auto_pull stays off
+# (sync/stacks/research-helpers.toml).
 # docs/GO-LIVE.md "Adopting containers started with docker run" covers the cutover, one service at a time.
 
 x-logging: &logging
@@ -99,7 +100,8 @@ services:
   # Byparr (challenge-solving browser proxy). Nothing running calls it today; kept so it is managed, not orphaned.
   byparr:
     <<: *hardening
-    image: local/byparr:komodo-20261201
+    # Byparr's own published image, pinned by digest: the image server-a already runs (built 2026-11-05).
+    image: ghcr.io/thephaseless/byparr@sha256:c66fa161187b8fa527bfad7eefa2647ea1c553f77df68cbffd6fe83366d1787b
     container_name: byparr
     user: "1000"
     environment:

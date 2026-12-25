@@ -5,6 +5,10 @@ that adds a version section here tags and releases it.
 
 ## [Unreleased]
 
+### Changed
+- research-helpers: byparr's image line names the published image it already runs, by digest. The old tag
+  `local/byparr:komodo-20261201` no longer exists on the server, so recreating byparr would have failed.
+
 ## [0.4.1] - 2026-12-24
 
 ### Changed
