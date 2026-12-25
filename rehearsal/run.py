@@ -56,10 +56,22 @@ for n, lvl in (("by-repo", "Write"), ("by-ui", "Execute"), ("imported", "Execute
 k = need(call("write", "CreateApiKeyForServiceUser", {"user_id": bot, "name": "bot", "expires": 0}, A)); HEAD = '{"X-Api-Key": "${NAME}", "X-Api-Secret": "${WORD}"}'; KEY = fill(HEAD, NAME=k["key"], WORD=k["secret"])
 RIGHTS = [("read", "ListStacks", {}), ("read", "GetStack", {"stack": "by-repo"}), ("read", "GetStack", {"stack": "hidden"}), ("read", "ListUsers", {}), ("execute", "DeployStack", {"stack": "hidden"}), ("execute", "DestroyStack", {"stack": "hidden"}), ("execute", "PruneImages", {"server": "ci"}),
           ("write", "UpdateStack", {"id": "by-repo", "config": {"auto_pull": True}}), ("write", "UpdateStack", {"id": "by-ui", "config": {"auto_pull": True}}), ("write", "CreateStack", {"name": "probe", "config": {}}), ("write", "CreateVariable", {"name": "PROBE", "value": "x"})]
-def rights(): return [(t, json.dumps(p), "allowed" if call(w, t, p, KEY)[0] == 200 else "refused") for w, t, p in RIGHTS]
+def may(w, t, p):  # 2.3.4 answers 200 to an execution it then refuses, and writes the refusal in the record; 2.4.0 refuses at once
+    c, u = call(w, t, dict(p, name=p["name"] + secrets.token_hex(3)) if "name" in p else p, KEY)
+    if c != 200: return "refused"
+    if w != "execute": return "allowed"
+    for _ in range(60):
+        u = need(call("read", "GetUpdate", {"id": u["_id"]["$oid"]}, A))
+        if u["status"] == "Complete": return "refused" if "permission" in json.dumps(u["logs"]).lower() else "allowed"
+        time.sleep(1)
+    return "never finished"
+def rights(): return [(t, json.dumps(p), may(w, t, p)) for w, t, p in RIGHTS]
 def wrongsecret(): return call("auth/manage", "CreateApiKey", {"name": "probe", "expires": 0}, fill(HEAD, NAME=k["key"], WORD="wrong"))[0]
 print("== on 2.3.4")
 for n in ("by-repo", "by-ui"): r = deploy(n); ok(r[0], f"{n} deploys with the script key {r[1]}")
+b0 = boxes()
+for n in ("by-repo", "by-ui"): r = deploy(n); ok(r[0], f"{n} deploys a second time {r[1]}")
+b1 = boxes(); print("a deploy without changes kept the same container on 2.3.4:", {n: b1.get(n) == i for n, i in b0.items()})
 s1, v1, r1, b1 = states(), services(), rights(), boxes(); print(s1, v1)
 for x in r1: print("  ", *x)
 print("known key name, wrong secret, /auth/manage ->", wrongsecret())
@@ -70,7 +82,7 @@ for _ in range(60):
     time.sleep(2)
 ok(health(), "Core and agent healthy")
 A = admin(); ok(True, "password sign-in works")
-ok(boxes() == b1, "the upgrade restarted no stack"); s2, v2 = states(), services(); ok(s2 == s1, f"stack states as before {s2}"); ok(v2 == v1, f"services as before {v2}")
+ok(boxes() == b1, "the upgrade restarted no stack"); s2, v2 = states(), services(); ok({n: s2[n] for n in s1} == s1, f"stack states as before {s2}"); ok(v2 == v1, f"services as before {v2}")
 r2 = rights(); ok(r2 == r1, "script key: same rights, no more")
 for a, b in zip(r1, r2):
     if a != b: print("   changed:", a, b)
