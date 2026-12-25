@@ -18,8 +18,6 @@ that adds a version section here tags and releases it.
   then deploy those two services. A plain revert is not enough: the `komodo-20261201` tags are gone. Keep the stopped
   `nli-scorer-pre-komodo` and `camoufox-reader-pre-komodo` containers, which hold those images. If the images are gone
   too, use the published SerpVet 1.1.2 images.
-- research-helpers: byparr's image line names the published image it already runs, by digest. The old tag
-  `local/byparr:komodo-20261201` no longer exists on the server, so recreating byparr would have failed.
 
 ## [0.4.2] - 2026-12-25
 
@@ -30,6 +28,8 @@ that adds a version section here tags and releases it.
   a running crawl is answered first. See the crawlee-server v2.7.0 release notes. Rollback: 2.6.0-browser.
 - crawlee-stack runs crawlee-server 2.6.0-browser (was 2.5.9-browser); sizing unchanged. See the crawlee-server
   v2.6.0 release notes. Rollback: 2.5.9-browser.
+- research-helpers: byparr's image line names the published image it already runs, by digest. The old tag
+  `local/byparr:komodo-20261201` no longer exists on the server, so recreating byparr would have failed.
 
 ## [0.4.1] - 2026-12-24
 
