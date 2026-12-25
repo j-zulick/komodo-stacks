@@ -1,0 +1,7 @@
+services:
+  web:
+    image: redis:7-alpine
+    command: ["redis-server", "--port", "${PORT_IN}"]
+    restart: unless-stopped
+    environment:
+      TOKEN_CHECK: ${TOKEN_CHECK}

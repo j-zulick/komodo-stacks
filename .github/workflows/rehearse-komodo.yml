@@ -1,0 +1,13 @@
+name: rehearse komodo 2.4.0
+on:
+  push:
+    branches: [rehearsal/komodo-2.4.0]
+permissions:
+  contents: read
+jobs:
+  deploys:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 -u rehearsal/run.py
