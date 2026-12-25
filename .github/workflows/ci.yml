@@ -122,11 +122,13 @@ jobs:
             grep -q "$gone" base.txt || { echo "stand-in has no $gone"; exit 1; }
             if grep "$gone" new.txt; then echo "still there"; exit 1; fi
           done
-      - name: PDFs, scans and images are still read, under the stack's limits
+      - name: PDFs, scans, images and a web page are still read, under the stack's limits
         run: |
-          docker run --rm -i --network none --read-only --tmpfs /tmp:rw,nosuid,size=192m,mode=1777 --shm-size 64m --init \
-            --memory 768m --cpus 1 --pids-limit 192 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 \
-            -e PYTHONDONTWRITEBYTECODE=1 -e OMP_THREAD_LIMIT=1 --entrypoint /opt/worker/bin/python "$IMG" - < tests/research-extractor/check_tools.py
+          for check in check_tools check_page; do
+            docker run --rm -i --network none --read-only --tmpfs /tmp:rw,nosuid,size=192m,mode=1777 --shm-size 64m --init \
+              --memory 768m --cpus 1 --pids-limit 192 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 \
+              -e PYTHONDONTWRITEBYTECODE=1 -e OMP_THREAD_LIMIT=1 --entrypoint /opt/worker/bin/python "$IMG" - < "tests/research-extractor/$check.py"
+          done
 
   published-images:
     name: SerpVet images, waiting Debian updates (report only)
@@ -136,6 +138,7 @@ jobs:
       - name: List what Debian would update in the two published images the stack names
         run: |
           for img in $(grep -oE 'ghcr.io/j-zulick/serpvet-[a-z-]+:[0-9.]+' stacks/research-helpers/compose.yaml | sort -u); do
-            echo "== $img"
-            docker run --rm --user 0 --entrypoint sh "$img" -c 'apt-get update -qq && apt-get -s dist-upgrade' | grep '^Inst ' | cut -c1-160 || echo "nothing waiting"
+            docker run --rm --user 0 --entrypoint sh "$img" -c 'apt-get update -o APT::Update::Error-Mode=any > /dev/null || exit 1; dpkg-query -W -f "\${source:Package} \${Version}\n" dbus passwd 2>/dev/null || true; apt-get -s dist-upgrade' > out.txt
+            echo "== $img: $(grep -c '^Inst ' out.txt || true) waiting"
+            grep -E '^(Inst|dbus|shadow) |^[0-9]+ upgraded' out.txt | cut -c1-160
           done
