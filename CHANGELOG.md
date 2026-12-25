@@ -14,6 +14,11 @@ that adds a version section here tags and releases it.
   then deploy those two services. A plain revert is not enough: the `komodo-20261201` tags are gone. Keep the stopped
   `nli-scorer-pre-komodo` and `camoufox-reader-pre-komodo` containers, which hold those images. If the images are gone
   too, use the published SerpVet 1.1.2 images.
+- research-helpers: research-extractor drops the Node packages its old base image left behind (npm, corepack and the old
+  gateway's `node_modules`). They held outdated undici, tar, brace-expansion and domutils. The worker is Python and does
+  not use them; nothing else in the image changes. The server builds the image on the first deploy.
+  Rollback: set the image line to `local/research-extractor:komodo-20261201`, remove its `build:` block and deploy that
+  service. Keep that tag on the server.
 - research-helpers: byparr's image line names the published image it already runs, by digest. The old tag
   `local/byparr:komodo-20261201` no longer exists on the server, so recreating byparr would have failed.
 

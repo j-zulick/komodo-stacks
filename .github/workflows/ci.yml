@@ -53,3 +53,48 @@ jobs:
         run: |
           ver=$(grep -m1 -oE '^## \[[0-9]+\.[0-9]+\.[0-9]+\]' CHANGELOG.md | tr -d '#[] ')
           bash scripts/release-notes.sh "v$ver" > /dev/null
+
+  research-extractor:
+    name: research-extractor image
+    runs-on: ubuntu-latest
+    env:
+      EXTRACTOR_DIR: /tmp/extractor
+      BASE: local/research-extractor:komodo-20261201
+      OLD: undici|tar|brace-expansion|domutils
+    steps:
+      - uses: actions/checkout@v7
+      # The real base image exists only on the server, so build one with the same tools and the same old packages.
+      - name: Build the stand-in base
+        run: docker build -q -t "$BASE" -f tests/research-extractor/stand-in.Dockerfile tests/research-extractor
+      - name: Deploying builds the image once, and only once
+        working-directory: stacks/research-helpers
+        run: |
+          mkdir -p "$EXTRACTOR_DIR/broker" "$EXTRACTOR_DIR/worker-socket"
+          docker compose up --no-start --no-deps research-extractor
+          img=$(docker compose config --images research-extractor); echo "IMG=$img" >> "$GITHUB_ENV"
+          first=$(docker image inspect -f '{{.Id}}' "$img")
+          docker compose up --no-start --no-deps research-extractor
+          [ "$first" = "$(docker image inspect -f '{{.Id}}' "$img")" ]
+          for f in .Config.User .Config.Env .Config.Entrypoint .Config.Cmd .Config.WorkingDir; do
+            [ "$(docker image inspect -f "{{json $f}}" "$BASE")" = "$(docker image inspect -f "{{json $f}}" "$img")" ] || { echo "$f changed"; exit 1; }
+          done
+      - name: The old Node packages are in the base and gone from the image
+        run: |
+          list() { docker run --rm --network none --user 0 --entrypoint sh "$1" -c 'find / -xdev -path /opt/worker -prune -o -path "*/node_modules/*" -name package.json -print' | grep -E "/($OLD)/package.json$" || true; }
+          before=$(list "$BASE"); echo "before:"; echo "$before"
+          for p in ${OLD//|/ }; do echo "$before" | grep -q "/$p/package.json" || { echo "stand-in has no $p"; exit 1; }; done
+          after=$(list "$IMG"); echo "after: ${after:-none}"; [ -z "$after" ]
+      - name: Nothing else changed
+        run: |
+          sums() { docker run --rm --network none --user 0 --entrypoint sh "$1" -c 'cd / && find bin etc lib opt sbin srv usr var app home root -xdev -type f -exec sha256sum {} + ; find bin etc lib opt sbin srv usr var app home root -xdev -type l -printf "link %p %l\n"' | sort -k2 ; }
+          sums "$BASE" > base.txt; sums "$IMG" > new.txt
+          wc -l base.txt new.txt
+          echo "added or changed:"; comm -13 <(sort base.txt) <(sort new.txt) | tee added.txt; [ ! -s added.txt ]
+          comm -23 <(sort base.txt) <(sort new.txt) | grep -vE '/node_modules/|^link usr/local/bin/(npm|npx|corepack|yarn|yarnpkg|pnpm|pnpx) ' > gone.txt || true
+          echo "removed outside node_modules:"; cat gone.txt; [ ! -s gone.txt ]
+          grep -q 'opt/worker/lib/keep/node_modules/file' new.txt
+      - name: PDFs, scans and images are still read, under the stack's limits
+        run: |
+          docker run --rm -i --network none --read-only --tmpfs /tmp:rw,nosuid,size=192m,mode=1777 --shm-size 64m --init \
+            --memory 768m --cpus 1 --pids-limit 192 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 \
+            -e PYTHONDONTWRITEBYTECODE=1 -e OMP_THREAD_LIMIT=1 --entrypoint /opt/worker/bin/python "$IMG" - < tests/research-extractor/check_tools.py

@@ -50,7 +50,11 @@ services:
   # Page-text extraction worker; talks to the gateway only through the shared socket folder, no network.
   research-extractor:
     <<: *hardening
-    image: local/research-extractor:komodo-20261201
+    # Built once on the server from local/research-extractor:komodo-20261201 when this tag is missing. Keep that base tag.
+    build:
+      context: .
+      dockerfile: research-extractor.Dockerfile
+    image: local/research-extractor:no-node-packages-20261225
     container_name: research-extractor
     user: "1000:1000"
     entrypoint: ["/opt/worker/bin/python"]
