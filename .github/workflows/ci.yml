@@ -53,3 +53,100 @@ jobs:
         run: |
           ver=$(grep -m1 -oE '^## \[[0-9]+\.[0-9]+\.[0-9]+\]' CHANGELOG.md | tr -d '#[] ')
           bash scripts/release-notes.sh "v$ver" > /dev/null
+
+  research-extractor:
+    name: research-extractor image
+    runs-on: ubuntu-latest
+    env:
+      EXTRACTOR_DIR: /tmp/extractor
+      BASE: local/research-extractor:komodo-20261201
+      UPDATED: local/research-extractor:only-updated
+      OLD: undici|tar|brace-expansion|domutils
+    steps:
+      - uses: actions/checkout@v7
+      # The real base image exists only on the server, so build one with the same tools and the same old packages.
+      - name: Build the stand-in base
+        run: docker build -q -t "$BASE" -f tests/research-extractor/stand-in.Dockerfile tests/research-extractor
+      - name: Deploying never pulls, keeps the old image, and builds the new one once
+        working-directory: stacks/research-helpers
+        run: |
+          mkdir -p "$EXTRACTOR_DIR/broker" "$EXTRACTOR_DIR/worker-socket"
+          docker compose up -d --no-deps research-extractor-old-image 2>&1 | tee deploy.log
+          sleep 5; state=$(docker inspect -f '{{.State.Status}} {{.RestartCount}} {{.HostConfig.NetworkMode}}' research-extractor-old-image)
+          echo "old image's container (state, restarts, network): $state"; [ "$state" = "running 0 none" ]
+          docker compose up --no-start --no-deps research-extractor 2>&1 | tee -a deploy.log
+          if grep -iE 'pulling|pull access' deploy.log; then echo "it tried to pull"; exit 1; fi
+          img=$(docker compose config --images research-extractor); echo "IMG=$img" >> "$GITHUB_ENV"
+          first=$(docker image inspect -f '{{.Id}}' "$img")
+          docker compose up --no-start --no-deps research-extractor
+          [ "$first" = "$(docker image inspect -f '{{.Id}}' "$img")" ]
+          for f in .Config.Healthcheck .Config.ExposedPorts .Config.Volumes .Config.User .Config.Env .Config.Entrypoint .Config.Cmd .Config.WorkingDir; do
+            [ "$(docker image inspect -f "{{json $f}}" "$BASE")" = "$(docker image inspect -f "{{json $f}}" "$img")" ] || { echo "$f changed"; exit 1; }
+          done
+      - name: The daily cleanup keeps the old image
+        run: |
+          docker image prune -a -f > /dev/null
+          docker image inspect -f '{{.RepoTags}}' "$BASE"
+      - name: Debian's updates are in, and no package was lost
+        run: |
+          docker build -q --target updated -t "$UPDATED" -f stacks/research-helpers/research-extractor.Dockerfile stacks/research-helpers
+          [ "$(docker image inspect -f '{{json .Config}}' "$BASE")" = "$(docker image inspect -f '{{json .Config}}' "$UPDATED")" ]
+          pk() { docker run --rm --network none --entrypoint dpkg-query "$1" -W -f '${Package} ${Version}\n' | sort; }
+          pk "$BASE" > p0.txt; pk "$UPDATED" > p1.txt; pk "$IMG" > p2.txt; cmp p1.txt p2.txt
+          echo "updated:"; join p0.txt p1.txt | awk '$2 != $3'
+          echo "lost:"; comm -23 <(cut -d' ' -f1 p0.txt | sort -u) <(cut -d' ' -f1 p1.txt | sort -u) | tee lost.txt; [ ! -s lost.txt ]
+          old=$(awk '$1 == "chromium" {print $2}' p0.txt); new=$(awk '$1 == "chromium" {print $2}' p2.txt); echo "Chromium: $old, then $new"
+          dpkg --compare-versions "$old" lt 156.0.8078.159   # else the stand-in proves nothing
+          dpkg --compare-versions "$new" ge 156.0.8078.159
+          # asked again from outside the build: nothing is waiting
+          docker run --rm --user 0 --entrypoint sh "$IMG" -c 'apt-get update -qq -o APT::Update::Error-Mode=any && LC_ALL=C apt-get -s dist-upgrade' > left.txt
+          grep '^0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded' left.txt
+          # the build's date and the image tag change together
+          [ "${IMG##*-}" = "$(sed -n 's/^ARG UPDATES=//p' stacks/research-helpers/research-extractor.Dockerfile)" ]
+      - name: A held package stops the build
+        run: |
+          printf 'FROM %s\nUSER 0:0\nRUN apt-mark hold poppler-utils\nUSER 1000:1000\n' "$BASE" | docker build -q -t local/held -
+          if docker build --target updated --build-arg BASE=local/held -f stacks/research-helpers/research-extractor.Dockerfile stacks/research-helpers > held.log 2>&1; then echo "it built"; exit 1; fi
+          grep -m1 'held back: poppler-utils' held.log
+      - name: The old Node packages are in the base and gone from the image
+        run: |
+          # every package.json by its own name, wherever it is, except under /opt/worker
+          list() { docker run --rm --network none --user 0 --entrypoint sh "$1" -c 'find / -xdev \( -path /opt/worker -o -path /proc -o -path /sys \) -prune -o -name package.json -print' > all.txt || return 1; grep -E "/($OLD)/package.json$" all.txt || true; }
+          before=$(list "$BASE"); echo "before:"; echo "$before"
+          for p in ${OLD//|/ }; do echo "$before" | grep -q "/$p/package.json" || { echo "stand-in has no $p"; exit 1; }; done
+          after=$(list "$IMG"); echo "after: ${after:-none}"; [ -z "$after" ]
+      - name: Removing them changed nothing else
+        run: |
+          # same hostname both times: Docker writes it into /etc/hostname
+          sums() { docker run --rm --hostname check --network none --user 0 --entrypoint sh "$1" -c 'cd / && find bin etc lib opt sbin srv usr var app home root -xdev -type f -exec sha256sum {} + ; find bin etc lib opt sbin srv usr var app home root -xdev -type l -printf "link %p %l\n"' | sort -k2 ; }
+          sums "$UPDATED" > base.txt; sums "$IMG" > new.txt
+          wc -l base.txt new.txt
+          echo "added or changed:"; comm -13 <(sort base.txt) <(sort new.txt) | tee added.txt; [ ! -s added.txt ]
+          comm -23 <(sort base.txt) <(sort new.txt) | grep -vE '/node_modules/|^link srv/linked/node_modules | (opt/yarn-v|root/\.npm/|root/\.cache/|home/node/\.npm/|home/node/\.cache/)|^link (opt/yarn-v[^ ]*|usr/local/bin/(npm|npx|corepack|yarn|yarnpkg|pnpm|pnpx)) ' > gone.txt || true
+          echo "removed outside node_modules:"; cat gone.txt; [ ! -s gone.txt ]
+          grep -q 'opt/worker/lib/keep/node_modules/file' new.txt
+          grep -q 'usr/local/bin/node$' new.txt
+          for gone in opt/yarn-v srv/linked/node_modules home/node/.cache; do
+            grep -q "$gone" base.txt || { echo "stand-in has no $gone"; exit 1; }
+            if grep "$gone" new.txt; then echo "still there"; exit 1; fi
+          done
+      - name: PDFs, scans, images and a web page are still read, under the stack's limits
+        run: |
+          for check in check_tools check_page; do
+            docker run --rm -i --network none --read-only --tmpfs /tmp:rw,nosuid,size=192m,mode=1777 --shm-size 64m --init \
+              --memory 768m --cpus 1 --pids-limit 192 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 \
+              -e PYTHONDONTWRITEBYTECODE=1 -e OMP_THREAD_LIMIT=1 --entrypoint /opt/worker/bin/python "$IMG" - < "tests/research-extractor/$check.py"
+          done
+
+  published-images:
+    name: SerpVet images, waiting Debian updates (report only)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: List what Debian would update in the two published images the stack names
+        run: |
+          for img in $(grep -oE 'ghcr.io/j-zulick/serpvet-[a-z-]+:[0-9.]+' stacks/research-helpers/compose.yaml | sort -u); do
+            docker run --rm --user 0 --entrypoint sh "$img" -c 'apt-get update -o APT::Update::Error-Mode=any > /dev/null || exit 1; dpkg-query -W -f "\${source:Package} \${Version}\n" dbus passwd 2>/dev/null || true; apt-get -s dist-upgrade' > out.txt
+            echo "== $img: $(grep -c '^Inst ' out.txt || true) waiting"
+            grep -E '^(Inst|dbus|shadow) |^[0-9]+ upgraded' out.txt | cut -c1-160
+          done
