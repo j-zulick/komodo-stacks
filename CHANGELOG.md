@@ -10,9 +10,10 @@ that adds a version section here tags and releases it.
   December 24, 2026; this only makes the file match, so a later deploy cannot bring back the older version.
 
 ### Changed
-- research-helpers runs the published SerpVet 1.1.3 images for nli-scorer (transformers 5.25.0, was 5.22.2) and
+- research-helpers runs the published SerpVet 1.1.7 images for nli-scorer (transformers 5.25.0, was 5.22.2) and
   camoufox-reader (aiohttp 3.14.5, was 3.11.18; Camoufox 0.5.9, was 0.4.11; Playwright 1.62.0, was 1.52.0), instead of
-  local builds from November. Ports, limits and settings are unchanged; camoufox-reader gains a health check.
+  local builds from November. The new images carry no pip. Ports, limits and settings are unchanged; camoufox-reader
+  gains a health check.
   Rollback: set the image lines to `local/nli-scorer:support-20261110` and
   `local/camoufox-reader:live-before-v1.2-20261115` (the same images that ran before, under tags still on the server),
   then deploy those two services. A plain revert is not enough: the `komodo-20261201` tags are gone. Keep the stopped
