@@ -11,6 +11,10 @@ that adds a version section here tags and releases it.
   only makes the files match, so a later deploy cannot start version 1 on a database that version 2 has changed.
   Going back to 1.x needs the database backup from before the update, not only the older image.
 
+### Changed
+- crawlee-stack runs crawlee-server 2.7.3-browser (was 2.7.2-browser); sizing unchanged. See the crawlee-server
+  v2.7.3 release notes. Rollback: 2.7.2-browser.
+
 ## [0.4.2] - 2026-12-25
 
 ### Changed
