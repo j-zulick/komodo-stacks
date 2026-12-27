@@ -19,7 +19,7 @@ services:
   # Support scoring (natural-language inference) for answer citations.
   nli-scorer:
     <<: *hardening
-    image: ghcr.io/j-zulick/serpvet-nli-scorer:1.1.3
+    image: ghcr.io/j-zulick/serpvet-nli-scorer:1.1.7
     container_name: nli-scorer
     user: nli
     command: ["python", "nli_scorer.py", "serve", "--host", "0.0.0.0", "--port", "8795"]
@@ -99,7 +99,7 @@ services:
   # Browser-based page reader (Camoufox) on the egress-restricted network.
   camoufox-reader:
     <<: *hardening
-    image: ghcr.io/j-zulick/serpvet-camoufox-reader:1.1.3
+    image: ghcr.io/j-zulick/serpvet-camoufox-reader:1.1.7
     container_name: camoufox-reader
     user: cf
     command: ["python", "server.py"]
