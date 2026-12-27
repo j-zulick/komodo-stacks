@@ -10,8 +10,14 @@ that adds a version section here tags and releases it.
   image the server already runs, so a later deploy cannot bring in another version by surprise.
 
 ### Security
-- n8n-compose: the Dockerfile names n8n 1.123.112 by digest (was 1.123.10). The server has run it since
-  December 24, 2026; this only makes the file match, so a later deploy cannot bring back the older version.
+- n8n-compose: the Dockerfile names n8n 2.50.20 by digest (was 1.123.10), and the compose file gets the two settings
+  version 2 needs (`N8N_RESTRICT_FILE_ACCESS_TO`, `N8N_PROXY_HOPS`). The server has run it since December 26, 2026; this
+  only makes the files match, so a later deploy cannot start version 1 on a database that version 2 has changed.
+  Going back to 1.x needs the database backup from before the update, not only the older image.
+
+### Changed
+- crawlee-stack runs crawlee-server 2.7.3-browser (was 2.7.2-browser); sizing unchanged. See the crawlee-server
+  v2.7.3 release notes. Rollback: 2.7.2-browser.
 
 ## [0.4.2] - 2026-12-25
 
