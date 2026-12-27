@@ -5,10 +5,6 @@ that adds a version section here tags and releases it.
 
 ## [Unreleased]
 
-### Changed
-- redis-firecrawl-stack: the image is named by exact version and digest, 7.4.12 (was the moving tag 7-alpine). It is the
-  image the server already runs, so a later deploy cannot bring in another version by surprise.
-
 ### Security
 - n8n-compose: the Dockerfile names n8n 2.50.20 by digest (was 1.123.10), and the compose file gets the two settings
   version 2 needs (`N8N_RESTRICT_FILE_ACCESS_TO`, `N8N_PROXY_HOPS`). The server has run it since December 26, 2026; this
@@ -18,6 +14,8 @@ that adds a version section here tags and releases it.
 ### Changed
 - crawlee-stack runs crawlee-server 2.7.3-browser (was 2.7.2-browser); sizing unchanged. See the crawlee-server
   v2.7.3 release notes. Rollback: 2.7.2-browser.
+- redis-firecrawl-stack: the image is named by exact version and digest, 7.4.12 (was the moving tag 7-alpine). It is the
+  image the server already runs, so a later deploy cannot bring in another version by surprise.
 
 ## [0.4.2] - 2026-12-25
 
