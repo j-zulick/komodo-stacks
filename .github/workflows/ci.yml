@@ -29,6 +29,8 @@ jobs:
         run: python3 scripts/check_public.py
       - name: Test the scanner
         run: python3 -m unittest discover -s tests -v
+      - name: The push guard refuses files that were not checked
+        run: bash scripts/test-pre-push.sh
       - name: Scan the full history for secrets (gitleaks)
         uses: gitleaks/gitleaks-action@v3
         env:

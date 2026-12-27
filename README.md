@@ -67,6 +67,7 @@ write-only secret variables, never in git, a chat or a build log.
 ## Run the checks locally
 
 ```bash
+scripts/check-local.sh               # all of these, before every push; the pre-push hook refuses files that did not pass
 python3 scripts/check_public.py      # privacy scan of every tracked file
 python3 scripts/check_sync.py        # sync files vs stacks (validates compose too if Docker is installed)
 python3 scripts/check_helper_versions.py  # SerpVet image versions, last commit against its parent (reads GitHub)

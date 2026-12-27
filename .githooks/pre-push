@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Refuses to push a branch whose files did not pass scripts/check-local.sh, so that CI is not the first to find a mistake.
+# Tags, deletions and commits that the remote's main branch already has go through.
+# Git gives the remote's name as $1 and one line per ref: local ref, local commit, remote ref, remote commit.
+set -u
+record="$(git rev-parse --git-common-dir)/checked-trees"
+refused=0
+while read -r _ commit ref _; do
+  [[ $commit =~ ^0+$ || $ref == refs/tags/* ]] && continue
+  git merge-base --is-ancestor "$commit" "refs/remotes/$1/main" 2> /dev/null && continue
+  tree=$(git rev-parse "$commit^{tree}") || exit 1
+  if ! grep -qxs "$tree" "$record"; then
+    echo "pre-push: ${ref#refs/heads/} (${commit:0:7}) has not passed the checks. Run scripts/check-local.sh on it, then push again. An older branch without that script needs main merged into it first." >&2
+    refused=1
+  fi
+  if ! emails=$(git log --format='%ae%n%ce' "$commit" --not "refs/remotes/$1/main" 2> /dev/null); then
+    echo "pre-push: refs/remotes/$1/main is missing, so the commit emails can't be checked. Push to a named remote and fetch its main first." >&2
+    refused=1
+  elif [ -n "$emails" ]; then
+    grep -qvxE '129996441\+j-zulick@users\.noreply\.github\.com|noreply@github\.com|noreply@anthropic\.com' <<< "$emails"
+    if [ $? != 1 ]; then   # 1: every email is one of these
+      echo "pre-push: ${ref#refs/heads/} has a commit with another author or committer email than CI allows. Set user.email and commit again." >&2
+      refused=1
+    fi
+  fi
+done
+exit "$refused"
