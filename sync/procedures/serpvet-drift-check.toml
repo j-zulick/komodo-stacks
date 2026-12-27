@@ -1,5 +1,6 @@
 # Komodo Resource Sync: procedure "serpvet-drift-check". Conventions: sync/README.md.
-# Mondays at 07:40 New York time (30 minutes after the daily engine check, so the two never overlap).
+# Mondays at 06:40 New York time, 30 minutes before the daily engine check. Not after it: when Google answers that
+# check with a CAPTCHA, SerpVet leaves Google alone for an hour or more, and the drift check could measure nothing.
 # Failures alert through the n8n workflow "SerpVet alerts to email" (SERPVET_ALERT_WEBHOOK); the job itself sends them.
 
 [[procedure]]
@@ -8,7 +9,7 @@ description = "Weekly SerpVet results drift check on the shopper queries; change
 tags = ["research", "jobs"]
 [procedure.config]
 schedule_format = "Cron"
-schedule = "0 40 7 * * MON"
+schedule = "0 40 6 * * MON"
 schedule_timezone = "America/New_York"
 schedule_enabled = true
 schedule_alert = false
