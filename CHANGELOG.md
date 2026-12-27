@@ -5,6 +5,10 @@ that adds a version section here tags and releases it.
 
 ## [Unreleased]
 
+### Added
+- CI fails when a change to a SerpVet image in research-helpers names another version than SerpVet's own stack runs, so a
+  pull request that waited can't put an older version on the server. An older version on purpose needs a reason on its line.
+
 ### Security
 - n8n-compose: the Dockerfile names n8n 2.50.20 by digest (was 1.123.10), and the compose file gets the two settings
   version 2 needs (`N8N_RESTRICT_FILE_ACCESS_TO`, `N8N_PROXY_HOPS`). The server has run it since December 26, 2026; this
