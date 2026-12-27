@@ -9,6 +9,10 @@ that adds a version section here tags and releases it.
 - n8n-compose: the Dockerfile names n8n 1.123.112 by digest (was 1.123.10). The server has run it since
   December 24, 2026; this only makes the file match, so a later deploy cannot bring back the older version.
 
+### Changed
+- crawlee-stack runs crawlee-server 2.7.3-browser (was 2.7.2-browser); sizing unchanged. See the crawlee-server
+  v2.7.3 release notes. Rollback: 2.7.2-browser.
+
 ## [0.4.2] - 2026-12-25
 
 ### Changed
