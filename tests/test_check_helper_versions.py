@@ -116,7 +116,7 @@ class InARepo(unittest.TestCase):
 
     def git(self, *args):
         subprocess.run(
-            ["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@example.com",
+            ["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t",
              "-c", "commit.gpgsign=false", *args],
             check=True, capture_output=True,
         )
