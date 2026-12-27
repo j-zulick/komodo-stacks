@@ -43,6 +43,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with: { fetch-depth: 2 } # the version check below compares with the parent commit
       - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
       - name: Check the Resource Sync files and validate every compose file
@@ -53,6 +54,8 @@ jobs:
         run: |
           ver=$(grep -m1 -oE '^## \[[0-9]+\.[0-9]+\.[0-9]+\]' CHANGELOG.md | tr -d '#[] ')
           bash scripts/release-notes.sh "v$ver" > /dev/null
+      - name: research-helpers names the SerpVet version that SerpVet's own stack runs
+        run: python3 scripts/check_helper_versions.py
 
   research-extractor:
     name: research-extractor image
