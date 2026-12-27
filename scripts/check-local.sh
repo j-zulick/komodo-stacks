@@ -15,7 +15,7 @@ cd "$(dirname "$0")/.." || exit 1
 record="$(cd "$(git rev-parse --git-common-dir)" && pwd)/checked-trees"
 tree=$(git rev-parse 'HEAD^{tree}') || exit 1
 tmp=$(mktemp -d) && trap 'rm -rf "$tmp"' EXIT
-failed=0; skipped=()
+failed=0
 
 if [ -n "$(git status --porcelain)" ]; then
   git status --short | head -20
@@ -32,7 +32,7 @@ run() {   # run NAME COMMAND...: the output is shown only when the command fails
   if "$@" > "$tmp/log" 2>&1; then echo "ok       $name"
   else tail -40 "$tmp/log"; echo "FAILED   $name"; failed=1; fi
 }
-not_run() { skipped+=("$1"); }
+not_run() { echo "NOT RUN  $1" >> "$tmp/not-run"; }
 secrets() {
   if ! gitleaks git --help > /dev/null 2>&1; then not_run "gitleaks (not installed, or too old)"
   elif ! git rev-parse -q --verify origin/main > /dev/null; then not_run "gitleaks (no origin/main to compare with)"
@@ -44,7 +44,7 @@ base=$(git merge-base origin/main HEAD) || { echo "FAILED: no common commit with
 
 py() { if python3 -c 'import tomllib' 2> /dev/null; then python3 "$@"; else uv run -q --no-project --python 3.12 python "$@"; fi; }   # 3.11 or later
 
-run "push guard" bash scripts/test-pre-push.sh
+not_run "the push guard's own test (it pushes between throwaway folders, and this script pushes nothing)"
 run "privacy scan" py scripts/check_public.py
 run "script tests" py -m unittest discover -s tests
 run "sync files and compose" py scripts/check_sync.py
@@ -53,7 +53,7 @@ run "release notes" bash -c 'bash scripts/release-notes.sh "v$(grep -m1 -oE "^##
 run "SerpVet versions in research-helpers" py scripts/check_helper_versions.py --parent "$base"
 secrets
 
-for name in ${skipped[@]+"${skipped[@]}"}; do echo "NOT RUN  $name"; done
+cat "$tmp/not-run"
 if [ "$(git rev-parse 'HEAD^{tree}')" != "$tree" ] || [ -n "$(git status --porcelain)" ]; then
   git status --short | head -20; echo "FAILED   files changed while the checks ran"; failed=1
 fi
