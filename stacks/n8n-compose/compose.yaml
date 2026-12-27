@@ -20,6 +20,10 @@ services:
       - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
       - N8N_COMMUNITY_PACKAGES_ENABLE=true
       - NODE_FUNCTION_ALLOW_EXTERNAL=*
+      # n8n 2 lets workflows read files only from the folders named here.
+      - N8N_RESTRICT_FILE_ACCESS_TO=/files
+      # One reverse proxy stands in front of n8n.
+      - N8N_PROXY_HOPS=1
     volumes:
       - n8n_data:/home/node/.n8n
       - ./local-files:/files
