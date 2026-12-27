@@ -41,6 +41,8 @@ flowchart LR
      Komodo variables listed in VARIABLES.md, and `docker compose config` accepts each file with its stack's
      environment;
    - gitleaks scans the full history.
+   - `scripts/check_helper_versions.py` fails when a change to a SerpVet image in `research-helpers` names another version
+     than SerpVet's own stack runs.
 3. **Merge.** Once CI passes on `main`, `tag-on-merge` tags `vX.Y.Z` and publishes the release notes from the
    changelog. Nobody pushes tags by hand.
 4. **Komodo** sees the new commit through the sync webhook. Its **Pending** tab shows exactly which stacks change;
@@ -67,6 +69,7 @@ write-only secret variables, never in git, a chat or a build log.
 ```bash
 python3 scripts/check_public.py      # privacy scan of every tracked file
 python3 scripts/check_sync.py        # sync files vs stacks (validates compose too if Docker is installed)
+python3 scripts/check_helper_versions.py  # SerpVet image versions, last commit against its parent (reads GitHub)
 python3 -m unittest discover tests   # privacy and sync checker tests
 ```
 

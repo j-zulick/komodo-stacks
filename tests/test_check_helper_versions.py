@@ -74,12 +74,31 @@ class Compare(unittest.TestCase):
         self.assertEqual(chv.image_lines(text), [(f"{SCORER}:1.1.3", "")])
 
 
+class Unread(unittest.TestCase):
+    def test_other_ways_to_write_an_image(self):
+        for line in (
+            f"  a: {{ image: {SCORER}:1.1.3 }}", f'    "image": {SCORER}:1.1.3', f"    image : {SCORER}:1.1.3",
+            f"    image: &x {SCORER}:1.1.3", f"    image: >-\n      {SCORER}:1.1.3",
+            "    image: ${REG:-ghcr.io}/j-zulick/serpvet-nli-scorer:1.1.3", f"    image: {SCORER}:${{V:?set the V}}",
+            f"    image: {SCORER.upper()}:1.1.3",
+        ):
+            self.assertEqual(len(chv.unread_lines(line)), 1, line)
+
+    def test_readable_local_and_commented_lines_are_fine(self):
+        for line in (
+            f"    image: {SCORER}:1.1.3{PURPOSE}rollback", f'    image: "{SCORER}:1.1.3"',
+            "    image: local/serpvet-nli-scorer:old", "    # image: &x ghcr.io/j-zulick/serpvet-app:1",
+            "    image: local/scorer:old  # was serpvet-nli-scorer",
+        ):
+            self.assertEqual(chv.unread_lines(line), [], line)
+
+
 class Released(unittest.TestCase):
     def test_one_version_on_several_lines(self):
         self.assertEqual(chv.released_version(stack("1.1.7", "1.1.7") + "  # image: ghcr.io/j-zulick/serpvet-app:1.1.6\n"), "1.1.7")
 
     def test_none_two_or_unusable(self):
-        for text in (stack(), stack("1.1.6", "1.1.7"), stack("latest"), "", "<html>not found</html>"):
+        for text in (stack("1.1.7") + "  b: { image: ghcr.io/j-zulick/serpvet-app:1.1.8 }\n", stack(), stack("1.1.6", "1.1.7"), stack("latest"), "", "<html>not found</html>"):
             with self.assertRaises(chv.CheckError):
                 chv.released_version(text)
 
@@ -197,6 +216,15 @@ class InARepo(unittest.TestCase):
         code, out = self.run_check(error="must not matter")
         self.assertEqual(code, 0)
         self.assertIn("0 SerpVet images compared", out)
+
+    def test_a_line_it_cannot_read_fails(self):
+        self.commit(compose("local/scorer:old"))
+        self.commit(compose(extra=f"  a: {{ image: {SCORER}:1.1.3 }}\n"))
+        self.assertEqual(self.run_check()[0], 1)
+        self.commit(compose(f"{SCORER}:1.1.7", f"&x {READER}:1.1.3"))
+        code, out = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertIn(READER, out)
 
     def test_unreadable_stack_file_fails(self):
         self.commit(compose("local/scorer:old"))

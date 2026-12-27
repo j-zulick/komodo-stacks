@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 COMPOSE = "stacks/research-helpers/compose.yaml"
 SOURCE = "https://raw.githubusercontent.com/j-zulick/serpvet/main/deploy/komodo/serpvet.stack.yaml"
 IMAGE_RE = re.compile(r"""^[ \t]*image:[ \t]*["']?(ghcr\.io/j-zulick/serpvet-[^\s"'#]+)["']?[ \t]*(#.*)?$""", re.M)
+LOCAL_RE = re.compile(r"""^\s*image:\s*["']?local/\S+$""")
 VERSION_RE = re.compile(r"\d+\.\d+\.\d+")
 PURPOSE = "# older SerpVet version on purpose:"
 
@@ -42,6 +43,16 @@ def image_lines(text: str) -> list[tuple[str, str]]:
     return [(image, (comment or "").strip()) for image, comment in IMAGE_RE.findall(text)]
 
 
+def unread_lines(text: str) -> list[str]:
+    """Lines that name a SerpVet image in a form image_lines can't read. They must fail, not pass unseen."""
+    unread = []
+    for line in text.splitlines():
+        code = re.sub(r"(^|\s)#.*", "", line).rstrip()
+        if "serpvet-" in code.lower() and not IMAGE_RE.match(line) and not LOCAL_RE.match(code):
+            unread.append(line.strip())
+    return unread
+
+
 def tag(image: str) -> str:
     """The version an image names, with or without a digest after it. Empty without a tag."""
     return image.split("@", 1)[0].rpartition("/")[2].partition(":")[2]
@@ -49,6 +60,8 @@ def tag(image: str) -> str:
 
 def released_version(text: str) -> str:
     """The one version SerpVet's stack file names."""
+    if unread := unread_lines(text):
+        raise CheckError(f"SerpVet's stack file has an image line this check can't read: {unread[0]}")
     tags = {tag(image) for image, _ in image_lines(text)}
     if len(tags) != 1 or not VERSION_RE.fullmatch(next(iter(tags))):
         raise CheckError(f"SerpVet's stack file should name one version, found: {sorted(tags) or 'none'}")
@@ -106,17 +119,20 @@ def check(root: Path = ROOT, parent: str = "HEAD^1", fetch: Callable[[], str] = 
         if not git(root, "diff", "--name-only", parent, "HEAD", "--", COMPOSE).strip():
             print(f"skipped: this change doesn't touch {COMPOSE}")
             return 0
-        lines = image_lines((root / COMPOSE).read_text())
+        text = (root / COMPOSE).read_text()
         existed = git(root, "ls-tree", "--name-only", parent, "--", COMPOSE).strip()
-        before = image_lines(git(root, "show", f"{parent}:{COMPOSE}")) if existed else []
+        old_text = git(root, "show", f"{parent}:{COMPOSE}") if existed else ""
     except CheckError as error:
         print(f"::error::{error}")
         return 1
-    strict = lines != before
+    lines, unread = image_lines(text), unread_lines(text)
+    strict = (lines, unread) != (image_lines(old_text), unread_lines(old_text))
     try:
         problems, notices = compare(lines, released_version(fetch())) if lines else ([], [])
     except CheckError as error:
         problems, notices = [str(error)], []
+    problems += [f"write this as 'image: ghcr.io/j-zulick/serpvet-<name>:<version>', so it can be checked: {line}"
+                 for line in unread]
     for notice in notices:
         print(f"::notice::{notice}")
     for problem in problems:
