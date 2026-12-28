@@ -4,10 +4,11 @@
 # published SerpVet images. Deploy a changed service by name; Docker fetches a pinned image it lacks.
 # Two services were taken out and their stopped containers stay on the server: byparr, which nothing calls, and
 # research-extractor-old-image, which only slept. The second one keeps the image that research-extractor is built from and
-# goes back to: the server removes unused images every day, but not the image of a stopped container.
+# goes back to: the server removes unused images every day, but not the image of a stopped container. Never give that image
+# (local/research-extractor:komodo-20261201) a second name: the cleanup then keeps only one name, maybe not this one.
 # These would start them again: Komodo's "Start" or "Restart" for this whole stack, and "Start All" or "Restart All" for the
-# server's containers. Pick services by name instead. "Prune Containers" and "Prune System" would delete them, and then
-# their images.
+# server's containers. Pick services by name instead. "Destroy" for this stack, "Prune Containers" and "Prune System"
+# would delete them, and then their images.
 # docs/GO-LIVE.md "Adopting containers started with docker run" covers the cutover, one service at a time.
 
 x-logging: &logging
