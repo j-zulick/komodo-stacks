@@ -5,6 +5,10 @@ that adds a version section here tags and releases it.
 
 ## [Unreleased]
 
+### Fixed
+- The weekly drift check starts at 06:40 New York time on Mondays (was 07:40), before the daily engine check. A CAPTCHA in
+  that check pauses Google for an hour or more, so a drift check after it could measure nothing.
+
 ### Added
 - CI fails when a change to a SerpVet image in research-helpers names another version than SerpVet's own stack runs, so a
   pull request that waited can't put an older version on the server. An older version on purpose needs a reason on its line.
