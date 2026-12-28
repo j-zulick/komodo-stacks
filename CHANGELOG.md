@@ -45,6 +45,9 @@ that adds a version section here tags and releases it.
 - research-helpers no longer has Byparr. SerpVet stopped using it on December 25, 2026, and nothing else calls it. Stop
   the `byparr` service first, then merge. Its stopped container stays on the server and keeps its image, and a deploy or
   a restart of the server doesn't start it. Rollback: revert this change and deploy the `byparr` service.
+- redis-stack is kept stopped: its container runs `true` and ends, so a deploy or a restart of the server doesn't start
+  Redis. No client connected in an 8-hour watch on December 25, 2026. The data volume stays.
+  Rollback: revert this change and deploy the stack.
 
 ## [0.4.2] - 2026-12-25
 

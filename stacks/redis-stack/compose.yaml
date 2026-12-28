@@ -1,13 +1,13 @@
-# Komodo stack "redis-stack" on server-a: a small password-protected Redis cache with snapshots.
-# The password comes from the Komodo secret variable named in sync/stacks/redis-stack.toml; it is never written here.
-# Bound to loopback unless REDIS_BIND says otherwise.
+# Komodo stack "redis-stack" on server-a: an old Redis cache that nothing was seen using. It is kept stopped on purpose.
+# The container only runs "true" and ends, so a deploy or a restart of the server never starts Redis. The container
+# still exists, which keeps the data volume and the image in use, so no cleanup removes them.
+# To run Redis again, revert the commit that wrote this and deploy. "Start" in Komodo is not enough.
 services:
   cache:
     image: redis:6.2-alpine
-    restart: always
-    ports:
-      - "${REDIS_BIND:-127.0.0.1}:6379:6379"
-    command: ["redis-server", "--save", "20", "1", "--loglevel", "warning", "--requirepass", "${REDIS_PASSWORD:?set REDIS_PASSWORD in the Komodo stack Environment}"]
+    restart: "no"
+    entrypoint: ["true"]
+    command: []
     volumes:
       - cache:/data
 

@@ -164,3 +164,5 @@ jobs:
         with: { fetch-depth: 0 }
       - name: A service taken out of its compose file stays stopped, and can come back
         run: tests/kept-stopped/removed-service.sh
+      - name: The old Redis stays stopped and keeps its data, and can come back
+        run: tests/kept-stopped/redis.sh
