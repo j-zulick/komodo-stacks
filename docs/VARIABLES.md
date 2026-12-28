@@ -12,8 +12,8 @@ Stacks in [`sync/`](../sync) refer to these by name as `[[NAME]]`. Values live o
 | `N8N_DOMAIN_NAME` | no | n8n-compose | Domain n8n is served under |
 | `N8N_SUBDOMAIN` | no | n8n-compose | Subdomain n8n is served under |
 | `N8N_TIMEZONE` | no | n8n-compose | Time zone n8n's schedule triggers use (an IANA name) |
-| `REDIS_STACK_PASSWORD` | yes | redis-stack | Redis password. Not used while redis-stack is kept stopped; needed to run it again |
-| `REDIS_STACK_BIND` | no | redis-stack | Host address the Redis port binds to (`127.0.0.1` unless a remote client needs it). Not used while redis-stack is kept stopped |
+| `REDIS_STACK_PASSWORD` | yes | redis-stack | Redis password |
+| `REDIS_STACK_BIND` | no | redis-stack | Host address the Redis port binds to (`127.0.0.1` unless a remote client needs it) |
 | `FIRECRAWL_REDIS_PASSWORD` | yes | firecrawl-stack, redis-firecrawl-stack | Password for Firecrawl's Redis (both stacks use the same one) |
 | `FIRECRAWL_OPENAI_API_KEY` | yes | firecrawl-stack | Model key for Firecrawl's extract features |
 | `FIRECRAWL_BULL_AUTH_KEY` | yes | firecrawl-stack | Password for Firecrawl's queue admin page |
