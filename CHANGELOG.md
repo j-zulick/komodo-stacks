@@ -24,6 +24,15 @@ that adds a version section here tags and releases it.
   v2.7.3 release notes. Rollback: 2.7.2-browser.
 - redis-firecrawl-stack: the image is named by exact version and digest, 7.4.12 (was the moving tag 7-alpine). It is the
   image the server already runs, so a later deploy cannot bring in another version by surprise.
+- research-helpers runs the published SerpVet 1.1.7 images for nli-scorer (transformers 5.25.0, was 5.22.2) and
+  camoufox-reader (aiohttp 3.14.5, was 3.11.18; Camoufox 0.5.9, was 0.4.11; Playwright 1.62.0, was 1.52.0), instead of
+  local builds from November. The new images carry no pip. Ports, limits and settings are unchanged; camoufox-reader
+  gains a health check.
+  Rollback: set the image lines to `local/nli-scorer:support-20261110` and
+  `local/camoufox-reader:live-before-v1.2-20261115` (the same images that ran before, under tags still on the server),
+  then deploy those two services. A plain revert is not enough: the `komodo-20261201` tags are gone. Keep the stopped
+  `nli-scorer-pre-komodo` and `camoufox-reader-pre-komodo` containers, which hold those images. If the images are gone
+  too, use the published SerpVet 1.1.2 images.
 
 ## [0.4.2] - 2026-12-25
 
