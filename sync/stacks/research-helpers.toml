@@ -3,7 +3,7 @@
 
 [[stack]]
 name = "research-helpers"
-description = "Helper services the SerpVet gateway calls: support scoring, page extraction, browser reader, Byparr"
+description = "Helper services the SerpVet gateway calls: support scoring, page extraction, browser reader"
 tags = ["research"]
 [stack.config]
 server = "server-a"

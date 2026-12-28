@@ -155,3 +155,11 @@ jobs:
             echo "== $img: $(grep -c '^Inst ' out.txt || true) waiting"
             grep -E '^(Inst|dbus|shadow) |^[0-9]+ upgraded' out.txt | cut -c1-160
           done
+
+  removed-service:
+    name: a removed service stays stopped
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: A service taken out of its compose file stays stopped, and can come back
+        run: tests/kept-stopped/removed-service.sh
