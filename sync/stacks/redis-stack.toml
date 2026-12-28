@@ -2,7 +2,7 @@
 
 [[stack]]
 name = "redis-stack"
-description = "Password-protected Redis cache"
+description = "Old Redis cache, kept stopped with its data"
 tags = ["data"]
 [stack.config]
 server = "server-a"

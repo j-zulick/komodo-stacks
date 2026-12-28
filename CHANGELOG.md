@@ -20,6 +20,9 @@ that adds a version section here tags and releases it.
   Going back to 1.x needs the database backup from before the update, not only the older image.
 
 ### Changed
+- redis-stack is kept stopped: its container runs `true` and ends, so a deploy or a restart of the server doesn't start
+  Redis. No client was seen in an 8-hour watch on December 25, 2026. The data volume stays, as long as nobody runs
+  "Prune Containers" or "Prune System" on the server. Rollback: revert this change and deploy the stack.
 - crawlee-stack runs crawlee-server 2.7.3-browser (was 2.7.2-browser); sizing unchanged. See the crawlee-server
   v2.7.3 release notes. Rollback: 2.7.2-browser.
 - redis-firecrawl-stack: the image is named by exact version and digest, 7.4.12 (was the moving tag 7-alpine). It is the
@@ -42,6 +45,10 @@ that adds a version section here tags and releases it.
   Deploy it first.
   Rollback: set research-extractor's image line to `local/research-extractor:komodo-20261201`, remove its `build:` block
   and deploy that service. Keep the `research-extractor-old-image` container.
+- research-helpers no longer has Byparr. SerpVet stopped using it on December 25, 2026, and nothing else is known to call
+  it. Stop the `byparr` service, merge, then deploy the whole stack once, so that Komodo stops counting it. Its stopped
+  container stays on the server. A deploy, a restart of the server and the daily image cleanup leave it alone.
+  Rollback: revert this change and deploy the `byparr` service.
 
 ## [0.4.2] - 2026-12-25
 
