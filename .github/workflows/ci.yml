@@ -40,6 +40,15 @@ jobs:
           bad=$(git log --format='%ae%n%ce' | sort -u | grep -vxE '129996441\+j-zulick@users\.noreply\.github\.com|noreply@github\.com|noreply@anthropic\.com' || true)
           [ -z "$bad" ] || { echo "commit identities other than the noreply addresses: $(echo "$bad" | wc -l)"; exit 1; }
 
+  redis-kept-stopped:
+    name: the old Redis stays stopped
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 } # the test starts from an earlier commit's file
+      - name: It stays stopped and keeps its data, and can come back
+        run: tests/kept-stopped/redis.sh
+
   sync:
     name: sync files and compose
     runs-on: ubuntu-latest

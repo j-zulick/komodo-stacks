@@ -21,7 +21,7 @@ Servers carry generic labels here; the private names, addresses and sizes are ke
 | serpvet-site | server-a | SerpVet repo (`deploy/komodo/serpvet-ops.stack.yaml`) | run-once public-site check (JOB=site against the public site), started daily by Procedure `serpvet-site-check` |
 | firecrawl-stack | server-b | Firecrawl fork (`j-zulick/firecrawl`) | the fork keeps its own compose; this repo holds the stack settings |
 | redis-firecrawl-stack | server-b | `stacks/redis-firecrawl-stack` | on Firecrawl's network, no published port |
-| redis-stack | server-a | `stacks/redis-stack` | password from a secret variable; port bind set by a variable |
+| redis-stack | server-a | `stacks/redis-stack` | kept stopped, with its data: a deploy does not start Redis. Read its compose file before any cleanup on the server |
 | build n8n-custom | server-a | `stacks/n8n-compose/Dockerfile` | same Dockerfile as the n8n stack |
 
 ## In Komodo, deliberately outside the sync
