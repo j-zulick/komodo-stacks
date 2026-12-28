@@ -42,6 +42,9 @@ that adds a version section here tags and releases it.
   Deploy it first.
   Rollback: set research-extractor's image line to `local/research-extractor:komodo-20261201`, remove its `build:` block
   and deploy that service. Keep the `research-extractor-old-image` container.
+- research-helpers no longer has Byparr. SerpVet stopped using it on December 25, 2026, and nothing else calls it. Stop
+  the `byparr` service first, then merge. Its stopped container stays on the server and keeps its image, and a deploy or
+  a restart of the server doesn't start it. Rollback: revert this change and deploy the `byparr` service.
 
 ## [0.4.2] - 2026-12-25
 

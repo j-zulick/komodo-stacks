@@ -81,7 +81,8 @@ pull request → CI (privacy scan, sync check, compose validation) → squash-me
 
 The four helper containers were started by hand, each with its own name, ports and limits. The stack keeps those
 names, so the old container must be out of the way before Komodo can start its copy. One service at a time,
-smallest risk first (byparr, which nothing calls; nli-scorer; camoufox-reader; research-extractor last):
+smallest risk first (byparr, which nothing called; nli-scorer; camoufox-reader; research-extractor last). Byparr has
+since been taken out of the stack:
 
 1. **Snapshot.** Save `docker inspect <name>` to the operator's local vault and note the image ID it runs.
 2. **Pin the image.** Tag the image ID the container runs (from `docker inspect`, not its configured tag, which has
