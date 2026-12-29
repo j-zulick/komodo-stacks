@@ -23,8 +23,8 @@ that adds a version section here tags and releases it.
 - redis-stack is kept stopped: its container runs `true` and ends, so a deploy or a restart of the server doesn't start
   Redis. No client was seen in an 8-hour watch on December 25, 2026. The data volume stays, as long as nobody runs
   "Prune Containers" or "Prune System" on the server. Rollback: revert this change and deploy the stack.
-- crawlee-stack runs crawlee-server 2.7.3-browser (was 2.7.2-browser); sizing unchanged. See the crawlee-server
-  v2.7.3 release notes. Rollback: 2.7.2-browser.
+- crawlee-stack runs crawlee-server 2.7.4-browser (was 2.7.2-browser, then 2.7.3-browser); sizing unchanged. See the
+  crawlee-server v2.7.3 and v2.7.4 release notes. Rollback: 2.7.3-browser.
 - redis-firecrawl-stack: the image is named by exact version and digest, 7.4.12 (was the moving tag 7-alpine). It is the
   image the server already runs, so a later deploy cannot bring in another version by surprise.
 - research-helpers runs the published SerpVet 1.1.7 images for nli-scorer (transformers 5.25.0, was 5.22.2) and
