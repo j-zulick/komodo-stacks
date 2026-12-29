@@ -41,10 +41,14 @@ that adds a version section here tags and releases it.
   It also drops the package folders its old base image left behind (npm, corepack, yarn and
   the old gateway's `node_modules`). They held outdated undici, tar, brace-expansion and domutils. The worker is Python
   and does not use them; Node itself and everything else in the image stay. The server builds the image on the first
-  deploy. A new service, `research-extractor-old-image`, only sleeps, so the server's daily cleanup keeps the old image.
-  Deploy it first.
+  deploy.
   Rollback: set research-extractor's image line to `local/research-extractor:komodo-20261201`, remove its `build:` block
   and deploy that service. Keep the `research-extractor-old-image` container.
+- research-helpers no longer has `research-extractor-old-image`. Since the deploy of December 27, 2026 it only slept, to
+  keep the old image from the daily image cleanup, and it ran an image without Debian's newest security updates.
+  Stopped, it keeps the image just as well. Stop that service, merge, then deploy the whole stack once, so that Komodo
+  stops counting it. Keep the stopped container: research-extractor goes back to its image. Rollback: revert this change
+  and deploy that service.
 - research-helpers no longer has Byparr. SerpVet stopped using it on December 25, 2026, and nothing else is known to call
   it. Stop the `byparr` service, merge, then deploy the whole stack once, so that Komodo stops counting it. Its stopped
   container stays on the server. A deploy, a restart of the server and the daily image cleanup leave it alone.
