@@ -6,8 +6,8 @@ that adds a version section here tags and releases it.
 ## [Unreleased]
 
 ### Fixed
-- The weekly drift check starts at 06:40 New York time on Mondays (was 07:40), before the daily engine check. A CAPTCHA in
-  that check pauses Google for an hour or more, so a drift check after it could measure nothing.
+- The weekly drift check's file says 07:40 New York time on Mondays again, the time Komodo runs it at. An unreleased change
+  had moved the file to 06:40 to stay ahead of a Google CAPTCHA, but the check asks Yahoo now.
 
 ### Added
 - CI fails when a change to a SerpVet image in research-helpers names another version than SerpVet's own stack runs, so a
