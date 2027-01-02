@@ -27,6 +27,9 @@ that adds a version section here tags and releases it.
   unchanged. See the crawlee-server v2.7.3, v2.7.4 and v2.7.5 release notes. Rollback: 2.7.4-browser.
 - redis-firecrawl-stack: the image is named by exact version and digest, 7.4.12 (was the moving tag 7-alpine). It is the
   image the server already runs, so a later deploy cannot bring in another version by surprise.
+- research-helpers: nli-scorer and camoufox-reader move from the SerpVet 1.1.7 to the 1.1.9 images, so they have the
+  version SerpVet itself runs. Their source files are the same in both versions. Rollback: put `:1.1.7` back on both image
+  lines, each ending with `# older SerpVet version on purpose: rollback`, and deploy those two services.
 - research-helpers runs the published SerpVet 1.1.7 images for nli-scorer (transformers 5.25.0, was 5.22.2) and
   camoufox-reader (aiohttp 3.14.5, was 3.11.18; Camoufox 0.5.9, was 0.4.11; Playwright 1.62.0, was 1.52.0), instead of
   local builds from November. The new images carry no pip. Ports, limits and settings are unchanged; camoufox-reader
