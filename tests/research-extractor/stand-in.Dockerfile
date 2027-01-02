@@ -1,6 +1,7 @@
 # Stand-in for the server's research-extractor image, for CI only: the same tools and the same outdated Node packages,
 # without the worker's own code. `-t bookworm` takes the older versions, without Debian's security updates, so CI can
 # see them being updated. The real image is not published.
+# The old versions of undici, tar, brace-expansion and domutils below stay on purpose: CI checks that they are removed.
 FROM node:24-bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends -t bookworm chromium python3 python3-venv python3-pil \
       poppler-utils tesseract-ocr tesseract-ocr-eng fonts-dejavu-core && rm -rf /var/lib/apt/lists/* && python3 -m venv /opt/worker \
